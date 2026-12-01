@@ -150,6 +150,10 @@ def main():
                                 t30[-1] if len(t30) else None)
     print(f"ประกบคู่ A/H ได้ {n_pair} คู่")
 
+    shot = [r for r in rows if r.get("mzs") and any(abs(v) <= 0.5 for v in r["mzs"][:5]) and 68 <= (r["rsi"] or 0) <= 72]
+    print("SHOT (MACD แตะโซน 0 ใน 5 วัน + RSI 68-72):",
+          ", ".join(f'{r["t"]}(RSI {r["rsi"]}, MACD {r["mzs"][0]:+.2f}%)' for r in sorted(shot, key=lambda r: -r["rsi"])))
+
     missing = len(tickers) - len(data)
     if missing:
         errors.append(f"ดึงข้อมูลไม่ได้ {missing} ตัว (ชื่อย่อผิดหรือเลิกซื้อขาย)")
