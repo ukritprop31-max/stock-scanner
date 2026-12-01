@@ -110,6 +110,8 @@ def main():
                 "rsi": C._f(ind["rsi"].iloc[-1]), "rsima": rsima, "streak": streak, "e12": e[12],
                 "macd": C._f(ind["macd"].iloc[-1], 4), "msig": C._f(ind["msig"].iloc[-1], 4),
                 "mdays": macd_days(ind),
+                # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
+                "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
                 "d200": C._f((close / e[200] - 1) * 100) if e[200] else None,
                 "ribbon": ribbon, "a800": bool(e[800] and close > e[800]),
