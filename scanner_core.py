@@ -555,6 +555,15 @@ def indicators(df, rsi_len=14, ma_len=14, ma_kind="SMA"):
     return res
 
 
+def weekly(df):
+    """แปลงแท่งรายวันเป็นรายสัปดาห์ (สัปดาห์จบวันศุกร์) วันที่ของแท่ง = วันซื้อขายสุดท้ายของสัปดาห์นั้น"""
+    g = df.groupby(df.index.to_period("W-FRI"))
+    wk = pd.DataFrame({"Open": g["Open"].first(), "High": g["High"].max(), "Low": g["Low"].min(),
+                       "Close": g["Close"].last(), "Volume": g["Volume"].sum()})
+    wk.index = g.apply(lambda x: x.index[-1]).values
+    return wk.dropna(subset=["Close"])
+
+
 LOOKBACK_52W = 252   # จำนวนวันทำการใน 52 สัปดาห์
 
 

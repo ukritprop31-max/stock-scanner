@@ -37,6 +37,20 @@ def macd_days(ind):
     return n if above else -n
 
 
+def weekly_fields(df):
+    """ค่ารายสัปดาห์: RSI 14, MACD 12,26,9 (เป็น % ของราคา 10 สัปดาห์ล่าสุด), จำนวนสัปดาห์ที่ MACD เหนือ/ใต้ Signal"""
+    try:
+        wk = C.weekly(df)
+        if len(wk) < 40:
+            return {}
+        wi = C.indicators(wk)
+        return {"wrsi": C._f(wi["rsi"].iloc[-1]), "wrsima": C._f(wi["rsima"].iloc[-1]),
+                "wmzs": [round(float(v), 3) for v in (wi["macd"] / wk["Close"] * 100).dropna().values[::-1][:10]],
+                "wmdays": macd_days(wi)}
+    except Exception:
+        return {}
+
+
 def months(today, d):
     return round((today - d).days / 30.44, 1) if d is not None else None
 
@@ -110,6 +124,7 @@ def main():
                 "rsi": C._f(ind["rsi"].iloc[-1]), "rsima": rsima, "streak": streak, "e12": e[12],
                 "macd": C._f(ind["macd"].iloc[-1], 4), "msig": C._f(ind["msig"].iloc[-1], 4),
                 "mdays": macd_days(ind),
+                **weekly_fields(df),
                 # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
@@ -154,6 +169,10 @@ def main():
     print("SHOT (MACD แตะโซน 0 ใน 5 วัน + RSI 68-72):",
           ", ".join(f'{r["t"]}(RSI {r["rsi"]}, MACD {r["mzs"][0]:+.2f}%)' for r in sorted(shot, key=lambda r: -r["rsi"])))
 
+    wshot = [r for r in rows if r.get("wmzs") and any(abs(v) <= 0.5 for v in r["wmzs"][:5]) and 48 <= (r.get("wrsi") or 0) <= 70]
+    print(f"SHOT-W (MACD สัปดาห์แตะโซน 0 ใน 5 สัปดาห์ + RSI สัปดาห์ 48-70): {len(wshot)} ตัว:",
+          ", ".join(f'{r["t"]}(RSI {r["wrsi"]}, MACD {r["wmzs"][0]:+.2f}%)' for r in sorted(wshot, key=lambda r: -r["wrsi"])))
+
     missing = len(tickers) - len(data)
     if missing:
         errors.append(f"ดึงข้อมูลไม่ได้ {missing} ตัว (ชื่อย่อผิดหรือเลิกซื้อขาย)")
@@ -191,6 +210,20 @@ def write_chart(path, t, df, ind, nl, nh, r30):
         "nh": nh.strftime("%Y-%m-%d") if nh is not None and nh >= idx[0] else None,
         "r30": r30.strftime("%Y-%m-%d") if r30 is not None and r30 >= idx[0] else None,
     }
+    try:                                    # กราฟรายสัปดาห์ (ใช้ข้อมูลทั้งหมด ~5 ปี)
+        wk = C.weekly(df)
+        wi = C.indicators(wk)
+        wt = [d.strftime("%Y-%m-%d") for d in wk.index]
+        wser = lambda s, nd: [None if np.isnan(v) else round(float(v), nd) for v in s]
+        obj["w"] = {
+            "time": wt, "o": wser(wk["Open"], 4), "h": wser(wk["High"], 4), "l": wser(wk["Low"], 4),
+            "c": wser(wk["Close"], 4), "v": [int(v) if not np.isnan(v) else 0 for v in wk["Volume"]],
+            "ema": {str(n): wser(wi[f"ema{n}"], 4) for n in C.EMA_LENS if n != 800},
+            "rsi": wser(wi["rsi"], 2), "rsima": wser(wi["rsima"], 2),
+            "macd": wser(wi["macd"], 4), "msig": wser(wi["msig"], 4),
+        }
+    except Exception:
+        pass
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, separators=(",", ":"))
 

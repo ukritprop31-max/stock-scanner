@@ -69,9 +69,13 @@
   #chartWrap.on{display:flex}
   .ch-head{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
   .ch-head b{font-size:18px}
-  .ch-head #measureBtn{margin-left:auto;background:#eef2ff;color:#1e3a8a}
+  .ch-head #measureBtn{background:#eef2ff;color:#1e3a8a}
   .ch-head #measureBtn.on{background:#2962ff;color:#fff}
   .ch-head #close{margin-left:0}
+  .tfsw{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .ch-head .tfsw button{margin:0;border-radius:0;background:#fff;color:#333;padding:6px 10px}
+  .ch-head .tfsw button.on{background:#131722;color:#fff}
+  .ch-head #measureBtn{margin-left:6px}
   #main{position:relative}
   #mBox{position:absolute;pointer-events:none;z-index:3;display:none;border:1px solid}
   #mBox.up{background:rgba(41,98,255,.18);border-color:#2962ff}
@@ -126,16 +130,21 @@
       <label><input type="checkbox" id="nhOn" checked> มี New high แล้ว (หลัง New low ครั้งนั้น)</label>
     </div>
     <div class="shot">
-      <div class="shotH">🎯 Shot: MACD กลับมาแตะโซน 0 + RSI ใกล้ 70
-        <button type="button" id="shotOnly">ใช้เฉพาะเงื่อนไข Shot</button></div>
+      <div class="shotH">🎯 Shot: MACD กลับมาแตะโซน 0 + RSI
+        <button type="button" id="shotD">Shot รายวัน (RSI 69–70)</button>
+        <button type="button" id="shotW">Shot รายสัปดาห์ (RSI 48–70)</button></div>
+      <div class="row" style="margin-bottom:6px">
+        <span>กรอบเวลา</span>
+        <select id="szTf"><option value="W" selected>รายสัปดาห์</option><option value="D">รายวัน</option></select>
+      </div>
       <div class="row">
         <label><input type="checkbox" id="szOn"> MACD ห่างจากเส้น 0 ไม่เกิน</label>
         <input type="number" id="szPct" value="0.5" min="0.05" step="0.05" style="width:70px"> % ของราคา ภายใน
-        <input type="number" id="szDays" value="5" min="1" max="10" style="width:55px"> วันล่าสุด
+        <input type="number" id="szDays" value="5" min="1" max="10" style="width:55px"> <span id="szUnit">แท่งล่าสุด</span>
       </div>
       <div class="row" style="margin-top:6px">
         <label><input type="checkbox" id="srOn"> RSI 14 อยู่ระหว่าง</label>
-        <input type="number" id="srMin" value="69" min="0" max="100" step="0.5" style="width:65px"> ถึง
+        <input type="number" id="srMin" value="48" min="0" max="100" step="0.5" style="width:65px"> ถึง
         <input type="number" id="srMax" value="70" min="0" max="100" step="0.5" style="width:65px">
       </div>
     </div>
@@ -192,7 +201,7 @@
 </main>
 
 <div id="chartWrap">
-  <div class="ch-head"><b id="chT"></b><span id="chP"></span><button id="measureBtn" title="เครื่องมือวัด">📏 วัด</button><button id="close">ปิด</button></div>
+  <div class="ch-head"><b id="chT"></b><span id="chP"></span><span class="tfsw"><button id="tfD" class="on">วัน</button><button id="tfW">สัปดาห์</button></span><button id="measureBtn" title="เครื่องมือวัด">📏 วัด</button><button id="close">ปิด</button></div>
   <div class="chpair" id="chPair"></div>
   <div class="legend">
     <span style="--c:#F7E463">EMA 12</span><span style="--c:#F4A43B">EMA 26</span><span style="--c:#E57373">EMA 50</span>
@@ -207,7 +216,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -262,11 +271,12 @@ function apply() {
     if (o.nhOn && r.nh_d == null) return false;
     if (o.r30On && !inRange(touchM(r, +o.r30Lv || 30), +o.r30Min, +o.r30Max)) return false;
     if (o.r40On && !inRange(touchM(r, +o.r40Lv || 40), +o.r40Min, +o.r40Max)) return false;
-    if (o.szOn) {               // Shot: MACD แตะโซน 0 (|MACD| <= szPct% ของราคา) ภายใน szDays วันล่าสุด
+    const W = o.szTf === "W", mz = W ? r.wmzs : r.mzs, rv = W ? r.wrsi : r.rsi;
+    if (o.szOn) {               // Shot: MACD แตะโซน 0 (|MACD| <= szPct% ของราคา) ภายใน szDays แท่งล่าสุด (วัน/สัปดาห์)
       const z = Math.abs(+o.szPct || 0.5), n = Math.min(10, Math.max(1, +o.szDays || 5));
-      if (!r.mzs || !r.mzs.slice(0, n).some(v => Math.abs(v) <= z)) return false;
+      if (!mz || !mz.slice(0, n).some(v => Math.abs(v) <= z)) return false;
     }
-    if (o.srOn && !(r.rsi >= +o.srMin && r.rsi <= +o.srMax)) return false;
+    if (o.srOn && !(rv != null && rv >= +o.srMin && rv <= +o.srMax)) return false;
     if (o.mcOn) {               // MACD เหนือ Signal ต่อเนื่อง mcMin..mcMax วัน (0 = ไม่จำกัด)
       if (r.mdays == null || r.mdays < Math.max(1, +o.mcMin || 1)) return false;
       if (+o.mcMax > 0 && r.mdays > +o.mcMax) return false;
@@ -306,7 +316,11 @@ function drBox(o) {
         `${[q.iss, q.val ? "มูลค่า " + fmt(q.val, 1) + " ล." : ""].filter(Boolean).join(" · ")}</span></div>`; }).join("") + `</div>`).join("");
 }
 const drTxt = o => o.dr ? "DR ไทย: " + o.dr.slice(0, 5).join(" · ") + (o.dr.length > 5 ? " …" : "") : "";
-const zChip = o => o.mzs && o.mzs.length ? `<span class="chip">MACD ห่าง 0: ${o.mzs[0] >= 0 ? "+" : ""}${fmt(o.mzs[0], 2)}%</span>` : "";
+const zChip = o => {
+  const W = $("szTf").value === "W", mz = W ? o.wmzs : o.mzs, tag = W ? " (W)" : "";
+  return (mz && mz.length ? `<span class="chip">MACD${tag} ห่าง 0: ${mz[0] >= 0 ? "+" : ""}${fmt(mz[0], 2)}%</span>` : "")
+    + (W && o.wrsi != null ? `<span class="chip">RSI (W) ${fmt(o.wrsi)}</span>` : "");
+};
 const macdChip = o => o.mdays == null ? "" : o.mdays > 0
   ? `<span class="chip" style="background:#e8f5e9;color:#1b5e20">MACD เหนือ Signal ${o.mdays} วัน</span>`
   : `<span class="chip" style="background:#fdecea;color:#b71c1c">MACD ใต้ Signal ${-o.mdays} วัน</span>`;
@@ -350,7 +364,7 @@ const pick = e => { const el = e.target.closest("[data-t]"); if (el) openChart(e
 $("tb").onclick = pick; $("cards").onclick = pick;
 
 // ---------------- กราฟ ----------------
-let macC = null, mainC, rsiC, CS = null, CD = null;
+let CHART_TF = "D", CUR_T = null, macC = null, mainC, rsiC, CS = null, CD = null;
 const COLORS = {"12": "#F7E463", "26": "#F4A43B", "50": "#E57373", "100": "#4DB6AC", "200": "#5B7CFA", "800": "#AB47BC"};
 const base = {layout: {background: {color: "#fff"}, textColor: "#131722", fontFamily: "IBM Plex Sans Thai"},
   grid: {vertLines: {color: "#f0f3fa"}, horzLines: {color: "#f0f3fa"}},
@@ -368,7 +382,11 @@ async function openChart(t) {
         return s + (q.px != null ? ` ฿${fmt(q.px)}` : "") + (q.chg != null ? ` (${q.chg >= 0 ? "+" : ""}${fmt(q.chg)}%)` : ""); }).join(" · ")}</span>` : "");
   if (!r || !r.f) { $("chP").textContent = "ไม่มีกราฟเก็บไว้สำหรับหุ้นตัวนี้ (เก็บเฉพาะตัวที่ RSI-MA ≥ 55)"; if (mainC) { mainC.remove(); rsiC.remove(); macC && macC.remove(); mainC = null; } return; }
   $("chP").textContent = "กำลังโหลด…";
-  const d = await (await fetch(`data/c/${r.f}.json`)).json();
+  CUR_T = t;
+  const d0 = await (await fetch(`data/c/${r.f}.json`)).json();
+  $("tfW").disabled = !d0.w;
+  const d = CHART_TF === "W" && d0.w ? {...d0.w, t: d0.t, nl: null, nh: null} : d0;
+  $("tfD").classList.toggle("on", d === d0); $("tfW").classList.toggle("on", d !== d0);
   if (mainC) { mainC.remove(); rsiC.remove(); macC && macC.remove(); }
   mainC = LightweightCharts.createChart($("main"), {...base, autoSize: true});
   rsiC = LightweightCharts.createChart($("rsi"), {...base, autoSize: true});
@@ -396,7 +414,7 @@ async function openChart(t) {
   if (e12 != null) {
     const sp = e12 * (1 - slPct() / 100);
     cs.createPriceLine({price: sp, color: "#c62828", lineWidth: 2, lineStyle: 2, axisLabelVisible: true,
-      title: `ตัดขาดทุน −${fmt(slPct(), 1)}% จาก EMA12`});
+      title: `ตัดขาดทุน −${fmt(slPct(), 1)}% จาก EMA12${d === d0 ? "" : " (W)"}`});
   }
   const vs = mainC.addHistogramSeries({priceFormat: {type: "volume"}, priceScaleId: "vol", lastValueVisible: false, priceLineVisible: false});
   mainC.priceScale("vol").applyOptions({scaleMargins: {top: .82, bottom: 0}});
@@ -473,12 +491,18 @@ function measureDraw() {
   Object.assign(lbl.style, {display: "block", left: ((x1 + x2) / 2) + "px",
     top: (bottom + 62 < H ? bottom + 6 : Math.min(y1, y2) - 62) + "px"});
 }
+$("szTf").addEventListener("change", () => { $("szUnit").textContent = $("szTf").value === "W" ? "สัปดาห์ล่าสุด" : "วันล่าสุด"; });
+$("tfD").onclick = () => { CHART_TF = "D"; if (CUR_T) openChart(CUR_T); };
+$("tfW").onclick = () => { CHART_TF = "W"; if (CUR_T) openChart(CUR_T); };
 $("measureBtn").onclick = () => measureSet(!MON);
 
-$("shotOnly").onclick = () => {   // ปิดเงื่อนไขอื่นทั้งหมด เหลือแค่ Shot
+function shotPreset(tf, lo, hi) {   // ปิดเงื่อนไขอื่นทั้งหมด เหลือแค่ Shot
   for (const id of ["nlOn","nhOn","r30On","r40On","mcOn","a800","rib","drOnly"]) $(id).checked = false;
-  $("szOn").checked = $("srOn").checked = true; $("th").value = 0; apply();
-};
+  $("szOn").checked = $("srOn").checked = true; $("th").value = 0;
+  $("szTf").value = tf; $("srMin").value = lo; $("srMax").value = hi; CHART_TF = tf; apply();
+}
+$("shotD").onclick = () => shotPreset("D", 69, 70);
+$("shotW").onclick = () => shotPreset("W", 48, 70);
 $("chPair").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) openChart(b.dataset.p); };
 $("close").onclick = () => history.state && history.state.chart ? history.back() : closeChart();
 window.onpopstate = closeChart;   // ปุ่มย้อนกลับของมือถือ = ปิดกราฟ
