@@ -564,6 +564,74 @@ def weekly(df):
     return wk.dropna(subset=["Close"])
 
 
+# ---------------------------------------------------------------------------
+# P/E: ดึง trailing P/E จาก Yahoo (ทีละตัว ช้า) จึงเก็บแคชไว้ใน pe_cache.json แล้วทยอยอัปเดต
+# เก็บเป็น "กำไรต่อหุ้นเทียบในสกุลเงินของราคา" = ราคา / PE  แล้วคิด PE ใหม่จากราคาปิดล่าสุดทุกรอบ
+# ---------------------------------------------------------------------------
+PE_FILE = os.path.join(BASE, "pe_cache.json")
+
+
+def load_pe():
+    try:
+        with open(PE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def refresh_pe(tickers, max_new=700, stale_days=7, budget_sec=300, workers=8):
+    """อัปเดตข้อมูล P/E ของหุ้นที่ยังไม่มีหรือเก่ากว่า stale_days วัน (จำกัดจำนวน/เวลาต่อรอบ)"""
+    import yfinance as yf
+    from concurrent.futures import ThreadPoolExecutor, wait
+    from datetime import date
+    cache = load_pe()
+    today = date.today()
+
+    def stale(t):
+        x = cache.get(t)
+        if not x:
+            return True
+        try:
+            return (today - date.fromisoformat(x["d"])).days >= stale_days
+        except Exception:
+            return True
+
+    todo = [t for t in tickers if not t.endswith(IDX_SFX) and stale(t)]
+    todo.sort(key=lambda t: cache.get(t, {}).get("d", ""))       # ตัวที่เก่าที่สุดก่อน
+    todo = todo[:max_new]
+
+    def one(t):
+        info = yf.Ticker(t).info or {}
+        pe = info.get("trailingPE")
+        px = info.get("currentPrice") or info.get("regularMarketPrice") or info.get("previousClose")
+        eps = info.get("trailingEps")
+        rec = {"d": today.isoformat()}
+        if isinstance(pe, (int, float)) and pe > 0 and px:
+            rec["eq"] = round(px / pe, 6)            # กำไรต่อหุ้น (สกุลเงินเดียวกับราคา)
+        elif isinstance(eps, (int, float)) and eps < 0:
+            rec["neg"] = True                        # ขาดทุน -> ไม่มี P/E
+        return t, rec
+
+    ok = 0
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(one, t) for t in todo]
+        done, _ = wait(futs, timeout=budget_sec)
+        for f in done:
+            try:
+                t, rec = f.result()
+                cache[t] = rec
+                ok += 1
+            except Exception:
+                pass
+        for f in futs:
+            f.cancel()
+    if ok:
+        with open(PE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    print(f"P/E: อัปเดต {ok}/{len(todo)} ตัว (มีข้อมูลรวม {len(cache)} ตัว)")
+    return cache
+
+
 LOOKBACK_52W = 252   # จำนวนวันทำการใน 52 สัปดาห์
 
 

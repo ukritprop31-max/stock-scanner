@@ -164,6 +164,11 @@
       <input type="number" id="mcMax" value="0" min="0" style="width:60px"> วัน
     </div>
     <div class="row" style="margin-top:8px">
+      <label><input type="checkbox" id="peOn"> P/E ไม่เกิน</label>
+      <input type="number" id="peMax" value="15" min="1" step="1" style="width:65px"> เท่า
+      <label><input type="checkbox" id="peNA"> รวมหุ้นที่ยังไม่มีข้อมูล P/E</label>
+    </div>
+    <div class="row" style="margin-top:8px">
       <span>เส้นตัดขาดทุน: ต่ำกว่า EMA 12</span>
       <input type="number" id="slPct" value="15" min="1" max="50" step="0.5" style="width:70px"> %
     </div>
@@ -192,7 +197,7 @@
         <th data-k="rsima">RSI-MA</th><th data-k="rsi">RSI</th><th data-k="streak">วันติด (&gt;70)</th>
         <th data-k="d800">ห่าง EMA800</th><th data-k="d200">ห่าง EMA200</th><th data-k="nl_m">New low (เดือนก่อน)</th>
         <th data-k="nh_d">New high (วันก่อน)</th><th data-k="t30" id="h30">ชน 30 (เดือนก่อน)</th><th data-k="t40" id="h40">ชน 40 (เดือนก่อน)</th>
-        <th data-k="mdays">MACD&gt;Signal (วัน)</th><th data-k="e12">ตัดขาดทุน</th><th data-k="val">มูลค่า/วัน (ล้าน)</th><th data-k="ribbon">EMA เรียง</th>
+        <th data-k="pe">P/E</th><th data-k="mdays">MACD&gt;Signal (วัน)</th><th data-k="e12">ตัดขาดทุน</th><th data-k="val">มูลค่า/วัน (ล้าน)</th><th data-k="ribbon">EMA เรียง</th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
@@ -216,7 +221,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -281,6 +286,10 @@ function apply() {
       if (r.mdays == null || r.mdays < Math.max(1, +o.mcMin || 1)) return false;
       if (+o.mcMax > 0 && r.mdays > +o.mcMax) return false;
     }
+    if (o.peOn) {               // P/E ไม่เกิน peMax เท่า (หุ้นขาดทุนไม่ผ่าน)
+      if (r.pe != null) { if (r.pe > +o.peMax) return false; }
+      else if (r.peNeg || !o.peNA) return false;
+    }
     if (o.a800 && !r.a800) return false;
     if (o.rib && !r.ribbon) return false;
     return true;
@@ -316,6 +325,8 @@ function drBox(o) {
         `${[q.iss, q.val ? "มูลค่า " + fmt(q.val, 1) + " ล." : ""].filter(Boolean).join(" · ")}</span></div>`; }).join("") + `</div>`).join("");
 }
 const drTxt = o => o.dr ? "DR ไทย: " + o.dr.slice(0, 5).join(" · ") + (o.dr.length > 5 ? " …" : "") : "";
+const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
+  : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
 const zChip = o => {
   const W = $("szTf").value === "W", mz = W ? o.wmzs : o.mzs, tag = W ? " (W)" : "";
   return (mz && mz.length ? `<span class="chip">MACD${tag} ห่าง 0: ${mz[0] >= 0 ? "+" : ""}${fmt(mz[0], 2)}%</span>` : "")
@@ -339,8 +350,8 @@ function render() {
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
     <td><b>${o.t}</b>${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${o.streak}</td><td>${pc(o.d800)}</td><td>${pc(o.d200)}</td><td>${nlTxt(o)}</td><td>${o.nh_d ?? "–"}</td>
-    <td>${tTxt(o.t30)}</td><td>${tTxt(o.t40)}</td><td>${o.mdays == null ? "–" : o.mdays > 0 ? `<span class="up">+${o.mdays}</span>` : `<span class="dn">${o.mdays}</span>`}</td><td>${stopOf(o) == null ? "–" : fmt(stopOf(o)) + ` <span class="dn">(${fmt((stopOf(o) / o.c - 1) * 100, 1)}%)</span>`}</td><td>${fmt(o.val, 1)}</td><td>${o.ribbon ? '<span class="tag">เรียง</span>' : ""}</td></tr>`).join("")
-    : `<tr><td colspan="15" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
+    <td>${tTxt(o.t30)}</td><td>${tTxt(o.t40)}</td><td>${o.pe != null ? fmt(o.pe, 1) : o.peNeg ? '<span class="dn">ขาดทุน</span>' : "–"}</td><td>${o.mdays == null ? "–" : o.mdays > 0 ? `<span class="up">+${o.mdays}</span>` : `<span class="dn">${o.mdays}</span>`}</td><td>${stopOf(o) == null ? "–" : fmt(stopOf(o)) + ` <span class="dn">(${fmt((stopOf(o) / o.c - 1) * 100, 1)}%)</span>`}</td><td>${fmt(o.val, 1)}</td><td>${o.ribbon ? '<span class="tag">เรียง</span>' : ""}</td></tr>`).join("")
+    : `<tr><td colspan="17" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b><span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
     ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
@@ -352,7 +363,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${macdChip(o)}${zChip(o)}
+      ${peChip(o)}${macdChip(o)}${zChip(o)}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }

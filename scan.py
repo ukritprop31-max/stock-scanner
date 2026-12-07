@@ -37,6 +37,17 @@ def macd_days(ind):
     return n if above else -n
 
 
+def pe_fields(rec, close):
+    """P/E ล่าสุด = ราคาปิดวันนี้ / กำไรต่อหุ้น (จากแคช)"""
+    if not rec:
+        return {}
+    if rec.get("eq"):
+        return {"pe": round(close / rec["eq"], 1)}
+    if rec.get("neg"):
+        return {"peNeg": True}
+    return {"peNA": True}
+
+
 def weekly_fields(df):
     """ค่ารายสัปดาห์: RSI 14, MACD 12,26,9 (เป็น % ของราคา 10 สัปดาห์ล่าสุด), จำนวนสัปดาห์ที่ MACD เหนือ/ใต้ Signal"""
     try:
@@ -84,6 +95,7 @@ def main():
     print(f"รวม {len(tickers)} ตัว — กำลังดึงราคา…")
 
     data = C.download_prices(tickers, lambda d, t: print(f"  {d}/{t}", flush=True))
+    pe_cache = C.refresh_pe(list(data.keys()))
     always_chart = {"theme", "thai", "thai_dr", "set100", "th_index"}
     dr_map = {x["y"]: x for x in C.load_dr()}     # หุ้นแม่ -> รายชื่อ DR ในไทย
     rows = []
@@ -125,6 +137,7 @@ def main():
                 "macd": C._f(ind["macd"].iloc[-1], 4), "msig": C._f(ind["msig"].iloc[-1], 4),
                 "mdays": macd_days(ind),
                 **weekly_fields(df),
+                **pe_fields(pe_cache.get(t), close),
                 # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,

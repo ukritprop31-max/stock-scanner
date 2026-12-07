@@ -41,11 +41,11 @@ jobs:
         run: python scan.py
       - name: บันทึกรายชื่อ DR / คู่หุ้น A-H ล่าสุด (ถ้ามีเปลี่ยน)
         run: |
-          git add -N ah_pairs.json 2>/dev/null || true
-          if ! git diff --quiet -- thai_dr_list.json ah_pairs.json; then
+          git add -N ah_pairs.json pe_cache.json 2>/dev/null || true
+          if ! git diff --quiet -- thai_dr_list.json ah_pairs.json pe_cache.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add thai_dr_list.json ah_pairs.json 2>/dev/null || git add thai_dr_list.json
+            git add thai_dr_list.json ah_pairs.json pe_cache.json 2>/dev/null || git add thai_dr_list.json
             git commit -m "อัปเดตรายชื่อ DR / คู่หุ้น A-H"
             git push || echo "push ไม่สำเร็จ — รอบหน้าจะลองใหม่"
           fi
