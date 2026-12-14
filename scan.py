@@ -56,7 +56,9 @@ def weekly_fields(df):
             return {}
         wi = C.indicators(wk)
         return {"wrsi": C._f(wi["rsi"].iloc[-1]), "wrsima": C._f(wi["rsima"].iloc[-1]),
-                "wmzs": [round(float(v), 3) for v in (wi["macd"] / wk["Close"] * 100).dropna().values[::-1][:10]],
+                # 30 สัปดาห์ล่าสุด (ใหม่สุดอยู่หน้า): ใช้หา Shot และ "ความชัน" ของ RSI/MACD ในหน้าเว็บ
+                "wmzs": [round(float(v), 3) for v in (wi["macd"] / wk["Close"] * 100).dropna().values[::-1][:30]],
+                "wrs": [round(float(v), 1) for v in wi["rsi"].dropna().values[::-1][:30]],
                 "wmdays": macd_days(wi)}
     except Exception:
         return {}
@@ -185,6 +187,15 @@ def main():
     wshot = [r for r in rows if r.get("wmzs") and any(abs(v) <= 0.5 for v in r["wmzs"][:5]) and 48 <= (r.get("wrsi") or 0) <= 70]
     print(f"SHOT-W (MACD สัปดาห์แตะโซน 0 ใน 5 สัปดาห์ + RSI สัปดาห์ 48-70): {len(wshot)} ตัว:",
           ", ".join(f'{r["t"]}(RSI {r["wrsi"]}, MACD {r["wmzs"][0]:+.2f}%)' for r in sorted(wshot, key=lambda r: -r["wrsi"])))
+
+    def slope(a, n=20):
+        if not a or len(a) < n:
+            return None
+        y = np.array(a[:n][::-1]); return float(np.polyfit(np.arange(n), y, 1)[0])
+    sl = [r for r in rows if (slope(r.get("wrs")) or -9) >= 0.8 and (r.get("wrsi") or 0) >= 60
+          and (slope(r.get("wmzs")) or -9) >= 0.15 and (r.get("wmdays") or 0) >= 8]
+    print(f"SLOPE-W (RSI สัปดาห์ชัน>=0.8, MACD สัปดาห์ชัน>=0.15%, เหนือ Signal>=8 สัปดาห์): {len(sl)} ตัว:",
+          ", ".join(f'{r["t"]}(RSI {r["wrsi"]}, +{slope(r["wrs"]):.2f}/wk)' for r in sorted(sl, key=lambda r: -slope(r["wrs"]))[:40]))
 
     missing = len(tickers) - len(data)
     if missing:

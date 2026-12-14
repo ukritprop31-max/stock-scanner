@@ -148,6 +148,27 @@
         <input type="number" id="srMax" value="70" min="0" max="100" step="0.5" style="width:65px">
       </div>
     </div>
+    <div class="shot">
+      <div class="shotH">📈 ความชันรายสัปดาห์ (ขาขึ้นต่อเนื่อง)
+        <button type="button" id="slopeOnly">ใช้เฉพาะเงื่อนไขความชัน</button></div>
+      <div class="row">
+        <span>วัดย้อนหลัง</span><input type="number" id="slN" value="20" min="5" max="30" style="width:60px"> สัปดาห์
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="slR"> RSI (W) ชันขึ้นอย่างน้อย</label>
+        <input type="number" id="slRmin" value="0.8" step="0.1" style="width:65px"> จุด/สัปดาห์ · ตอนนี้ ≥
+        <input type="number" id="slRnow" value="60" min="0" max="100" style="width:60px">
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="slM"> MACD (W) ชันขึ้นอย่างน้อย</label>
+        <input type="number" id="slMmin" value="0.15" step="0.05" style="width:65px"> % ของราคา/สัปดาห์ · เหนือ Signal ≥
+        <input type="number" id="slMw" value="8" min="0" style="width:55px"> สัปดาห์
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="slSm"> ขึ้นสม่ำเสมอ (ความตรงของเส้น R² ≥</label>
+        <input type="number" id="slR2" value="0.5" step="0.05" min="0" max="1" style="width:60px">)
+      </div>
+    </div>
     <div class="row" style="margin-top:8px">
       <label><input type="checkbox" id="r30On" checked> RSI-based MA ไม่ชน</label>
       <input type="number" id="r30Lv" value="30" min="1" max="99" style="width:60px"> มาแล้ว
@@ -221,7 +242,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -286,6 +307,19 @@ function apply() {
       if (r.mdays == null || r.mdays < Math.max(1, +o.mcMin || 1)) return false;
       if (+o.mcMax > 0 && r.mdays > +o.mcMax) return false;
     }
+    if (o.slR || o.slM) {       // ความชันรายสัปดาห์ (ถดถอยเชิงเส้นของ n สัปดาห์ล่าสุด)
+      const n = Math.min(30, Math.max(5, +o.slN || 20));
+      if (o.slR) {
+        const a = trend(r.wrs, n);
+        if (!a || a.slope < +o.slRmin || !(r.wrsi >= +o.slRnow)) return false;
+        if (o.slSm && a.r2 < +o.slR2) return false;
+      }
+      if (o.slM) {
+        const b = trend(r.wmzs, n);
+        if (!b || b.slope < +o.slMmin || (r.wmdays || 0) < +o.slMw) return false;
+        if (o.slSm && b.r2 < +o.slR2) return false;
+      }
+    }
     if (o.peOn) {               // P/E ไม่เกิน peMax เท่า (หุ้นขาดทุนไม่ผ่าน)
       if (r.pe != null) { if (r.pe > +o.peMax) return false; }
       else if (r.peNeg || !o.peNA) return false;
@@ -325,6 +359,22 @@ function drBox(o) {
         `${[q.iss, q.val ? "มูลค่า " + fmt(q.val, 1) + " ล." : ""].filter(Boolean).join(" · ")}</span></div>`; }).join("") + `</div>`).join("");
 }
 const drTxt = o => o.dr ? "DR ไทย: " + o.dr.slice(0, 5).join(" · ") + (o.dr.length > 5 ? " …" : "") : "";
+// ความชัน (หน่วยต่อสัปดาห์) และ R² ของ n ค่าล่าสุด (arr เรียงใหม่สุดอยู่หน้า)
+function trend(arr, n) {
+  if (!arr || arr.length < n) return null;
+  const y = arr.slice(0, n).reverse(), m = y.length, xm = (m - 1) / 2, ym = y.reduce((a, b) => a + b, 0) / m;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < m; i++) { sxy += (i - xm) * (y[i] - ym); sxx += (i - xm) ** 2; syy += (y[i] - ym) ** 2; }
+  const slope = sxy / sxx;
+  return {slope, r2: syy ? (sxy * sxy) / (sxx * syy) : 0};
+}
+const slN = () => Math.min(30, Math.max(5, +$("slN").value || 20));
+const slopeChip = o => {
+  const n = slN(), a = trend(o.wrs, n), b = trend(o.wmzs, n); let s = "";
+  if (a) s += `<span class="chip" style="${a.slope > 0 ? "background:#e8f5e9;color:#1b5e20" : ""}">RSI(W) ${a.slope >= 0 ? "+" : ""}${fmt(a.slope, 2)}/สัปดาห์ · R² ${fmt(a.r2, 2)}</span>`;
+  if (b) s += `<span class="chip" style="${b.slope > 0 ? "background:#e8f5e9;color:#1b5e20" : ""}">MACD(W) ${b.slope >= 0 ? "+" : ""}${fmt(b.slope, 2)}%/สัปดาห์</span>`;
+  return s;
+};
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
   : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
 const zChip = o => {
@@ -363,7 +413,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${peChip(o)}${macdChip(o)}${zChip(o)}
+      ${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }
@@ -512,6 +562,10 @@ function shotPreset(tf, lo, hi) {   // ปิดเงื่อนไขอื�
   $("szOn").checked = $("srOn").checked = true; $("th").value = 0;
   $("szTf").value = tf; $("srMin").value = lo; $("srMax").value = hi; CHART_TF = tf; apply();
 }
+$("slopeOnly").onclick = () => {   // หาหุ้นแบบ RSI/MACD รายสัปดาห์ชันขึ้น — ปิดเงื่อนไขอื่น
+  for (const id of ["nlOn","nhOn","r30On","r40On","mcOn","a800","rib","drOnly","szOn","srOn","peOn"]) $(id).checked = false;
+  $("slR").checked = $("slM").checked = $("slSm").checked = true; $("th").value = 0; CHART_TF = "W"; apply();
+};
 $("shotD").onclick = () => shotPreset("D", 69, 70);
 $("shotW").onclick = () => shotPreset("W", 48, 70);
 $("chPair").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) openChart(b.dataset.p); };
