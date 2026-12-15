@@ -57,6 +57,7 @@
   .shot{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:8px;padding:8px 10px;margin-bottom:10px}
   .shotH{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .shotH button{font:inherit;font-size:12px;font-weight:500;border:0;border-radius:6px;padding:4px 10px;background:#2962ff;color:#fff;cursor:pointer}
+  .resetBtn{font:inherit;font-size:13px;border:1px solid #ef9a9a;background:#fff5f5;color:#b71c1c;border-radius:8px;padding:6px 12px;cursor:pointer}
   .drbox{margin-top:8px;border:1px solid #f3d27a;background:#fffaf0;border-radius:8px;padding:6px 8px}
   .drh{font-size:12px;font-weight:600;color:#8a6100;margin-bottom:3px}
   .drr{display:grid;grid-template-columns:minmax(92px,auto) 70px 64px 1fr;gap:6px;font-size:13px;padding:2px 0;font-variant-numeric:tabular-nums;align-items:baseline}
@@ -110,6 +111,10 @@
 </header>
 <main>
   <details class="set" id="setBox"><summary>เงื่อนไข</summary>
+  <div class="row" style="margin-bottom:10px">
+    <button type="button" id="resetAll" class="resetBtn">↺ รีเซ็ตทั้งหมด (ล้างทุกเงื่อนไข)</button>
+    <span class="note" style="margin:0">ติ๊กออกทุกช่อง · ไม่กรอง RSI-MA · ตลาดกลับเป็นค่าเริ่มต้น</span>
+  </div>
   <div class="card">
     <h2>ตลาด</h2>
     <div class="unis" id="unis"></div>
@@ -583,6 +588,16 @@ function shotPreset(tf, lo, hi) {   // ปิดเงื่อนไขอื�
 $("slopeOnly").onclick = () => {   // หาหุ้นแบบ RSI/MACD รายสัปดาห์ชันขึ้น — ปิดเงื่อนไขอื่น
   for (const id of ["nlOn","nhOn","r30On","r40On","mcOn","a800","rib","drOnly","szOn","srOn","peOn"]) $(id).checked = false;
   $("slR").checked = $("slM").checked = $("slSm").checked = true; $("th").value = 0; CHART_TF = "W"; apply();
+};
+$("resetAll").onclick = () => {   // ล้างค่าที่จำไว้ทั้งหมด แล้วเริ่มจากศูนย์: ไม่มีเงื่อนไขใดเปิดอยู่
+  try { localStorage.removeItem("cloudSet"); } catch (e) {}
+  document.querySelectorAll("#setBox input[type=checkbox]").forEach(x => x.checked = false);
+  document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
+  const defs = {th: 0, minv: 0, slPct: 15, nlMin: 6, nlMax: 12, r30Lv: 30, r30Min: 6, r30Max: 12, r40Lv: 40, r40Min: 1, r40Max: 12,
+    mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
+    slN: 20, slRmin: 0.8, slRnow: 60, slMmin: 0.15, slMw: 8, slR2: 0.5};
+  for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
+  $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();
 };
 $("shotD").onclick = () => shotPreset("D", 69, 70);
 $("shotH").onclick = () => {
