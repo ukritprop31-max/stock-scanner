@@ -456,6 +456,36 @@ def _clean(df):
     return df if len(df) else None
 
 
+def download_hourly(tickers, period="60d"):
+    """ราคารายชั่วโมง 60 วันล่าสุดจาก Yahoo (ไม่เก็บแคช เพราะต้องสดทุกรอบ)"""
+    import yfinance as yf
+    out = {}
+    for i in range(0, len(tickers), BATCH):
+        chunk = tickers[i:i + BATCH]
+        try:
+            raw = yf.download(chunk, period=period, interval="60m", group_by="ticker", auto_adjust=False,
+                              prepost=False, threads=True, progress=False)
+        except Exception as e:
+            print(f"รายชั่วโมง: ชุดที่ {i // BATCH + 1} ดึงไม่ได้ ({e})")
+            continue
+        for t in chunk:
+            try:
+                if isinstance(raw.columns, pd.MultiIndex):
+                    if t not in raw.columns.get_level_values(0):
+                        continue
+                    df = raw[t]
+                else:
+                    df = raw
+                df = df.rename(columns=str.title)[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+                if len(df) >= 60:
+                    df.index = pd.to_datetime(df.index, utc=True)
+                    out[t] = df
+            except Exception:
+                pass
+    print(f"รายชั่วโมง: ได้ {len(out)}/{len(tickers)} ตัว")
+    return out
+
+
 def download_prices(tickers, progress=None):
     """คืน dict ticker -> DataFrame(OHLCV). ใช้แคชถ้าดึงมาไม่เกิน 6 ชม."""
     import yfinance as yf

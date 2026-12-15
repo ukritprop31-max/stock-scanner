@@ -48,6 +48,21 @@ def pe_fields(rec, close):
     return {"peNA": True}
 
 
+def hourly_fields(hdf):
+    """ค่ารายชั่วโมงล่าสุด: RSI 14, MACD เหนือ/ใต้ Signal กี่แท่ง, MACD กำลังขึ้นไหม, เวลาแท่งล่าสุด (เวลาไทย)"""
+    if hdf is None or len(hdf) < 60:
+        return {}
+    try:
+        hi = C.indicators(hdf)
+        m = hi["macd"].dropna()
+        return {"hrsi": C._f(hi["rsi"].iloc[-1]), "hmb": macd_days(hi),
+                "hup": bool(m.iloc[-1] > m.iloc[-4]) if len(m) > 4 else None,
+                "hmz": C._f(float(m.iloc[-1] / hdf["Close"].iloc[-1] * 100), 3),
+                "ht": hdf.index[-1].tz_convert("Asia/Bangkok").strftime("%d/%m %H:%M")}
+    except Exception:
+        return {}
+
+
 def weekly_fields(df):
     """ค่ารายสัปดาห์: RSI 14, MACD 12,26,9 (เป็น % ของราคา 10 สัปดาห์ล่าสุด), จำนวนสัปดาห์ที่ MACD เหนือ/ใต้ Signal"""
     try:
@@ -98,6 +113,9 @@ def main():
 
     data = C.download_prices(tickers, lambda d, t: print(f"  {d}/{t}", flush=True))
     pe_cache = C.refresh_pe(list(data.keys()))
+    # รายชั่วโมง: เฉพาะกลุ่มที่ใช้หาจังหวะเข้า (หุ้นธีม, SET100, หุ้นแม่ DR ไทย, Nasdaq-100)
+    HOURLY_MKTS = {"theme", "set100", "thai", "thai_dr", "nasdaq100"}
+    hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS])
     always_chart = {"theme", "thai", "thai_dr", "set100", "th_index"}
     dr_map = {x["y"]: x for x in C.load_dr()}     # หุ้นแม่ -> รายชื่อ DR ในไทย
     rows = []
@@ -139,6 +157,7 @@ def main():
                 "macd": C._f(ind["macd"].iloc[-1], 4), "msig": C._f(ind["msig"].iloc[-1], 4),
                 "mdays": macd_days(ind),
                 **weekly_fields(df),
+                **hourly_fields(hourly.get(t)),
                 **pe_fields(pe_cache.get(t), close),
                 # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
@@ -156,7 +175,7 @@ def main():
                 rows[-1]["dr"] = dr_map[t]["drs"]
                 rows[-1]["nm"] = dr_map[t]["name"].title()
             if has_chart:
-                write_chart(os.path.join(cdir, safe + ".json"), t, df, ind, nl, nh, r30)
+                write_chart(os.path.join(cdir, safe + ".json"), t, df, ind, nl, nh, r30, hourly.get(t))
         except Exception as ex:
             print(f"ข้าม {t}: {ex}")
 
@@ -197,6 +216,10 @@ def main():
     print(f"SLOPE-W (RSI สัปดาห์ชัน>=0.8, MACD สัปดาห์ชัน>=0.15%, เหนือ Signal>=8 สัปดาห์): {len(sl)} ตัว:",
           ", ".join(f'{r["t"]}(RSI {r["wrsi"]}, +{slope(r["wrs"]):.2f}/wk)' for r in sorted(sl, key=lambda r: -slope(r["wrs"]))[:40]))
 
+    hs = [r for r in rows if r.get("hmb") and 1 <= r["hmb"] <= 3 and r.get("hup") and 60 <= (r.get("hrsi") or 0) <= 75]
+    print(f"SHOT-H (MACD 1 ชม. ตัดขึ้นใน 3 แท่ง + กำลังขึ้น + RSI 1 ชม. 60-75): {len(hs)} ตัว:",
+          ", ".join(f'{r["t"]}(RSI {r["hrsi"]}, {r["hmb"]} แท่ง, {r["ht"]})' for r in hs[:40]))
+
     missing = len(tickers) - len(data)
     if missing:
         errors.append(f"ดึงข้อมูลไม่ได้ {missing} ตัว (ชื่อย่อผิดหรือเลิกซื้อขาย)")
@@ -214,7 +237,7 @@ def main():
         sys.exit("ไม่มีข้อมูลเลย — Yahoo อาจปิดกั้นชั่วคราว")
 
 
-def write_chart(path, t, df, ind, nl, nh, r30):
+def write_chart(path, t, df, ind, nl, nh, r30, hdf=None):
     tail = df.tail(CHART_BARS)
     idx = tail.index
     times = [d.strftime("%Y-%m-%d") for d in idx]
@@ -248,6 +271,22 @@ def write_chart(path, t, df, ind, nl, nh, r30):
         }
     except Exception:
         pass
+    if hdf is not None:                     # กราฟรายชั่วโมง 300 แท่งล่าสุด (เวลาเลื่อนเป็นเวลาไทย)
+        try:
+            hi = C.indicators(hdf)
+            tail = hdf.tail(300)
+            ix = tail.index
+            hser = lambda s, nd: [None if np.isnan(v) else round(float(v), nd) for v in s.reindex(ix)]
+            obj["h"] = {
+                "time": [int(d.timestamp()) + 7 * 3600 for d in ix],
+                "o": hser(tail["Open"], 4), "h": hser(tail["High"], 4), "l": hser(tail["Low"], 4),
+                "c": hser(tail["Close"], 4), "v": [int(v) if not np.isnan(v) else 0 for v in tail["Volume"]],
+                "ema": {str(n): hser(hi[f"ema{n}"], 4) for n in C.EMA_LENS if n != 800},
+                "rsi": hser(hi["rsi"], 2), "rsima": hser(hi["rsima"], 2),
+                "macd": hser(hi["macd"], 4), "msig": hser(hi["msig"], 4),
+            }
+        except Exception:
+            pass
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, separators=(",", ":"))
 

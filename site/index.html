@@ -132,7 +132,14 @@
     <div class="shot">
       <div class="shotH">🎯 Shot: MACD กลับมาแตะโซน 0 + RSI
         <button type="button" id="shotD">Shot รายวัน (RSI 69–70)</button>
-        <button type="button" id="shotW">Shot รายสัปดาห์ (RSI 48–70)</button></div>
+        <button type="button" id="shotW">Shot รายสัปดาห์ (RSI 48–70)</button>
+        <button type="button" id="shotH">Shot รายชั่วโมง (จังหวะเข้า)</button></div>
+      <div class="row" style="margin-bottom:6px">
+        <label><input type="checkbox" id="hOn"> ⏱ 1 ชม.: MACD ตัดขึ้นเหนือ Signal ภายใน</label>
+        <input type="number" id="hCross" value="3" min="1" max="20" style="width:55px"> แท่ง และกำลังขึ้น · RSI 1 ชม.
+        <input type="number" id="hRmin" value="60" min="0" max="100" style="width:55px"> ถึง
+        <input type="number" id="hRmax" value="75" min="0" max="100" style="width:55px">
+      </div>
       <div class="row" style="margin-bottom:6px">
         <span>กรอบเวลา</span>
         <select id="szTf"><option value="W" selected>รายสัปดาห์</option><option value="D">รายวัน</option></select>
@@ -227,7 +234,7 @@
 </main>
 
 <div id="chartWrap">
-  <div class="ch-head"><b id="chT"></b><span id="chP"></span><span class="tfsw"><button id="tfD" class="on">วัน</button><button id="tfW">สัปดาห์</button></span><button id="measureBtn" title="เครื่องมือวัด">📏 วัด</button><button id="close">ปิด</button></div>
+  <div class="ch-head"><b id="chT"></b><span id="chP"></span><span class="tfsw"><button id="tfH">ชม.</button><button id="tfD" class="on">วัน</button><button id="tfW">สัปดาห์</button></span><button id="measureBtn" title="เครื่องมือวัด">📏 วัด</button><button id="close">ปิด</button></div>
   <div class="chpair" id="chPair"></div>
   <div class="legend">
     <span style="--c:#F7E463">EMA 12</span><span style="--c:#F4A43B">EMA 26</span><span style="--c:#E57373">EMA 50</span>
@@ -242,7 +249,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -306,6 +313,10 @@ function apply() {
     if (o.mcOn) {               // MACD เหนือ Signal ต่อเนื่อง mcMin..mcMax วัน (0 = ไม่จำกัด)
       if (r.mdays == null || r.mdays < Math.max(1, +o.mcMin || 1)) return false;
       if (+o.mcMax > 0 && r.mdays > +o.mcMax) return false;
+    }
+    if (o.hOn) {                // จังหวะเข้ารายชั่วโมง: MACD เพิ่งตัดขึ้น (1..hCross แท่ง) + MACD กำลังขึ้น + RSI ในช่วง
+      if (r.hmb == null || r.hmb < 1 || r.hmb > (+o.hCross || 3) || !r.hup) return false;
+      if (!(r.hrsi >= +o.hRmin && r.hrsi <= +o.hRmax)) return false;
     }
     if (o.slR || o.slM) {       // ความชันรายสัปดาห์ (ถดถอยเชิงเส้นของ n สัปดาห์ล่าสุด)
       const n = Math.min(30, Math.max(5, +o.slN || 20));
@@ -375,6 +386,7 @@ const slopeChip = o => {
   if (b) s += `<span class="chip" style="${b.slope > 0 ? "background:#e8f5e9;color:#1b5e20" : ""}">MACD(W) ${b.slope >= 0 ? "+" : ""}${fmt(b.slope, 2)}%/สัปดาห์</span>`;
   return s;
 };
+const hChip = o => o.hmb == null ? "" : `<span class="chip" style="${o.hmb > 0 && o.hup ? "background:#e3f2fd;color:#0d47a1" : ""}">⏱ 1 ชม. ${o.ht}: MACD ${o.hmb > 0 ? "เหนือ" : "ใต้"} Signal ${Math.abs(o.hmb)} แท่ง${o.hup ? " ↑" : " ↓"} · RSI ${fmt(o.hrsi, 1)}</span>`;
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
   : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
 const zChip = o => {
@@ -413,7 +425,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
+      ${hChip(o)}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }
@@ -445,13 +457,17 @@ async function openChart(t) {
   $("chP").textContent = "กำลังโหลด…";
   CUR_T = t;
   const d0 = await (await fetch(`data/c/${r.f}.json`)).json();
-  $("tfW").disabled = !d0.w;
-  const d = CHART_TF === "W" && d0.w ? {...d0.w, t: d0.t, nl: null, nh: null} : d0;
-  $("tfD").classList.toggle("on", d === d0); $("tfW").classList.toggle("on", d !== d0);
+  $("tfW").disabled = !d0.w; $("tfH").disabled = !d0.h;
+  const d = CHART_TF === "W" && d0.w ? {...d0.w, t: d0.t, nl: null, nh: null}
+          : CHART_TF === "H" && d0.h ? {...d0.h, t: d0.t, nl: null, nh: null} : d0;
+  const tfNow = d === d0 ? "D" : CHART_TF;
+  $("tfD").classList.toggle("on", tfNow === "D"); $("tfW").classList.toggle("on", tfNow === "W"); $("tfH").classList.toggle("on", tfNow === "H");
+  for (const c of [mainC, rsiC, macC]) if (c) try { c.remove(); } catch (e) {}   // ล้างกราฟเดิมก่อนสร้างใหม่
+  mainC = null;
   if (mainC) { mainC.remove(); rsiC.remove(); macC && macC.remove(); }
-  mainC = LightweightCharts.createChart($("main"), {...base, autoSize: true});
-  rsiC = LightweightCharts.createChart($("rsi"), {...base, autoSize: true});
-  macC = LightweightCharts.createChart($("macd"), {...base, autoSize: true});
+  mainC = LightweightCharts.createChart($("main"), {...base, autoSize: true, timeScale: {...base.timeScale, timeVisible: tfNow === "H"}});
+  rsiC = LightweightCharts.createChart($("rsi"), {...base, autoSize: true, timeScale: {...base.timeScale, timeVisible: tfNow === "H"}});
+  macC = LightweightCharts.createChart($("macd"), {...base, autoSize: true, timeScale: {...base.timeScale, timeVisible: tfNow === "H"}});
   $("macdBox").style.display = d.macd ? "" : "none";
   if (d.macd) {
     macC.addHistogramSeries({priceLineVisible: false, lastValueVisible: false}).setData(d.time.map((t, i) =>
@@ -544,7 +560,8 @@ function measureDraw() {
   box.className = up ? "up" : "dn";
   const diff = MB.price - MA.price, pct = diff / MA.price * 100;
   const bars = MB.i - MA.i;
-  const days = Math.round((new Date(CD.time[MB.i]) - new Date(CD.time[MA.i])) / 864e5);
+  const tms = v => typeof v === "number" ? v * 1000 : new Date(v).getTime();   // รายชั่วโมงเก็บเป็นวินาที
+  const days = Math.round((tms(CD.time[MB.i]) - tms(CD.time[MA.i])) / 864e5);
   let vol = 0; for (let k = Math.min(MA.i, MB.i); k <= Math.max(MA.i, MB.i); k++) vol += CD.v[k] || 0;
   lbl.innerHTML = `${diff >= 0 ? "+" : ""}${fmt(diff)} (${pct >= 0 ? "+" : ""}${fmt(pct)}%)<br>${bars} แท่ง, ${days} วัน<br>ปริมาณ ${kfmt(vol)}`;
   lbl.style.background = up ? "#2962ff" : "#ef5350";
@@ -553,6 +570,7 @@ function measureDraw() {
     top: (bottom + 62 < H ? bottom + 6 : Math.min(y1, y2) - 62) + "px"});
 }
 $("szTf").addEventListener("change", () => { $("szUnit").textContent = $("szTf").value === "W" ? "สัปดาห์ล่าสุด" : "วันล่าสุด"; });
+$("tfH").onclick = () => { CHART_TF = "H"; if (CUR_T) openChart(CUR_T); };
 $("tfD").onclick = () => { CHART_TF = "D"; if (CUR_T) openChart(CUR_T); };
 $("tfW").onclick = () => { CHART_TF = "W"; if (CUR_T) openChart(CUR_T); };
 $("measureBtn").onclick = () => measureSet(!MON);
@@ -567,6 +585,10 @@ $("slopeOnly").onclick = () => {   // หาหุ้นแบบ RSI/MACD ร�
   $("slR").checked = $("slM").checked = $("slSm").checked = true; $("th").value = 0; CHART_TF = "W"; apply();
 };
 $("shotD").onclick = () => shotPreset("D", 69, 70);
+$("shotH").onclick = () => {
+  for (const id of ["nlOn","nhOn","r30On","r40On","mcOn","a800","rib","drOnly","szOn","srOn","peOn","slR","slM"]) $(id).checked = false;
+  $("hOn").checked = true; $("th").value = 0; CHART_TF = "H"; apply();
+};
 $("shotW").onclick = () => shotPreset("W", 48, 70);
 $("chPair").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) openChart(b.dataset.p); };
 $("close").onclick = () => history.state && history.state.chart ? history.back() : closeChart();
