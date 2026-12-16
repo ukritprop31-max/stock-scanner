@@ -56,6 +56,10 @@
   .stop .mut{font-weight:400;color:var(--mut);font-size:12px}
   .shot{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:8px;padding:8px 10px;margin-bottom:10px}
   .shotH{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .regs span{font-size:12px;border-radius:12px;padding:3px 10px;font-weight:600}
+  .regs .rup{background:#e8f5e9;color:#1b5e20}.regs .rdn{background:#fdecea;color:#b71c1c}
+  .bkbox{margin-top:6px;font-size:13px;background:#fff8e1;border-radius:8px;padding:6px 8px;line-height:1.5}
   .shotH button{font:inherit;font-size:12px;font-weight:500;border:0;border-radius:6px;padding:4px 10px;background:#2962ff;color:#fff;cursor:pointer}
   .resetBtn{font:inherit;font-size:13px;border:1px solid #ef9a9a;background:#fff5f5;color:#b71c1c;border-radius:8px;padding:6px 12px;cursor:pointer}
   .drbox{margin-top:8px;border:1px solid #f3d27a;background:#fffaf0;border-radius:8px;padding:6px 8px}
@@ -108,6 +112,7 @@
 <header>
   <h1>สแกนหุ้น RSI-based MA</h1>
   <div class="sub" id="upd">กำลังโหลดข้อมูล…</div>
+  <div class="regs" id="reg"></div>
 </header>
 <main>
   <details class="set" id="setBox"><summary>เงื่อนไข</summary>
@@ -159,6 +164,22 @@
         <input type="number" id="srMin" value="48" min="0" max="100" step="0.5" style="width:65px"> ถึง
         <input type="number" id="srMax" value="70" min="0" max="100" step="0.5" style="width:65px">
       </div>
+    </div>
+    <div class="shot">
+      <div class="shotH">🚀 เบรกเอาต์ (ผลทดสอบย้อนหลังดีสุด)
+        <button type="button" id="bkPreset">เบรกเอาต์ + ATR (ผลทดสอบดีสุด)</button></div>
+      <div class="row">
+        <label><input type="checkbox" id="bkOn"> ปิดทะลุ High 20 วัน + วอลุ่ม &gt;1.5 เท่า + สัปดาห์ขาขึ้น ภายใน</label>
+        <input type="number" id="bkDays" value="5" min="1" max="5" style="width:55px"> วันล่าสุด
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="atrOn"> ความผันผวน ATR 14 ≥</label>
+        <input type="number" id="atrMin" value="2.5" min="0" step="0.5" style="width:65px"> % ของราคาต่อวัน
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="bkWait"> เฉพาะตัวที่ราคายังไม่ย่อมาแตะราคาตั้งรับ (ยังตั้งซื้อได้)</label>
+      </div>
+      <div class="note">วิธีที่ทดสอบแล้วได้ผลดีสุด: ตั้งซื้อที่ราคาปิดวันเบรก ภายใน 5 วันทำการ · เป้า +10% · ตัดขาดทุน −10% จากราคาซื้อ · หุ้นไทยควรเล่นช่วงที่ SET อยู่เหนือ EMA200 · สัปดาห์ขาขึ้น = MACD(W) เหนือ Signal และ RSI(W) 50–70</div>
     </div>
     <div class="shot">
       <div class="shotH">📈 ความชันรายสัปดาห์ (ขาขึ้นต่อเนื่อง)
@@ -254,7 +275,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["bkOn","bkDays","atrOn","atrMin","bkWait","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -270,6 +291,8 @@ async function load() {
   const info = [...(DATA.info || [])];
   if (DATA.dr_updated) info.push(`รายชื่อ DR ไทยอัปเดตล่าสุด ${DATA.dr_updated}`);
   $("info").innerHTML = info.map(e => "• " + e).join("<br>");
+  $("reg").innerHTML = Object.entries(DATA.regime || {}).map(([k, x]) =>
+    `<span class="${x.up ? "rup" : "rdn"}" title="ปิด ${fmt(x.c)} · EMA200 ${fmt(x.e200)} · ${x.date}">${x.up ? "▲" : "▼"} ${k} ${x.up ? "เหนือ" : "ใต้"} EMA200 (${x.d >= 0 ? "+" : ""}${fmt(x.d)}%)</span>`).join("");
   const saved = store.get("cloudSet") || {};
   for (const [k, v] of Object.entries(DATA.markets)) {
     const known = saved.known || ["theme","thai","nasdaq100","sp500","hangseng","dax","ftse100"];
@@ -336,6 +359,11 @@ function apply() {
         if (o.slSm && b.r2 < +o.slR2) return false;
       }
     }
+    if (o.bkOn) {               // เบรกเอาต์ภายใน bkDays วันล่าสุด (0 = วันนี้)
+      if (r.bk == null || r.bk >= Math.min(5, Math.max(1, +o.bkDays || 5))) return false;
+      if (o.bkWait && r.bkt) return false;
+    }
+    if (o.atrOn && !(r.atr >= +o.atrMin)) return false;
     if (o.peOn) {               // P/E ไม่เกิน peMax เท่า (หุ้นขาดทุนไม่ผ่าน)
       if (r.pe != null) { if (r.pe > +o.peMax) return false; }
       else if (r.peNeg || !o.peNA) return false;
@@ -392,6 +420,11 @@ const slopeChip = o => {
   return s;
 };
 const hChip = o => o.hmb == null ? "" : `<span class="chip" style="${o.hmb > 0 && o.hup ? "background:#e3f2fd;color:#0d47a1" : ""}">⏱ 1 ชม. ${o.ht}: MACD ${o.hmb > 0 ? "เหนือ" : "ใต้"} Signal ${Math.abs(o.hmb)} แท่ง${o.hup ? " ↑" : " ↓"} · RSI ${fmt(o.hrsi, 1)}</span>`;
+const bkWhen = o => o.bk === 0 ? "วันนี้" : `${o.bk} วันทำการก่อน`;
+const bkBox = o => o.bk == null ? "" : `<div class="bkbox">🚀 เบรกเอาต์${bkWhen(o)} (วอลุ่ม ${fmt(o.bkv, 1)} เท่า${o.atr != null ? ` · ATR ${fmt(o.atr, 1)}%` : ""})<br>` +
+  `ตั้งซื้อ ≤ <b>${fmt(o.bkc)}</b> ${o.bkt ? '<span class="mut">(ราคาเคยย่อมาแตะแล้ว)</span>' : `<span class="mut">(ห่างราคาตอนนี้ ${fmt((o.bkc / o.c - 1) * 100, 1)}%)</span>`}` +
+  ` · เป้า +10% <b>${fmt(o.bkc * 1.1)}</b> · ตัดขาดทุน −10% <b>${fmt(o.bkc * 0.9)}</b></div>`;
+const atrChip = o => o.atr == null ? "" : `<span class="chip">ATR ${fmt(o.atr, 1)}%</span>`;
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
   : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
 const zChip = o => {
@@ -415,13 +448,13 @@ function render() {
   const nlTxt = o => o.nl_m == null ? "> 4 ปี" : fmt(o.nl_m, 1);
   const tTxt = m => m == null ? "> 4 ปี" : fmt(m, 1);
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
-    <td><b>${o.t}</b>${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
+    <td><b>${o.t}</b>${o.bk != null ? `<div class="drs">🚀 เบรก${bkWhen(o)} · ตั้งซื้อ ${fmt(o.bkc)}</div>` : ""}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${o.streak}</td><td>${pc(o.d800)}</td><td>${pc(o.d200)}</td><td>${nlTxt(o)}</td><td>${o.nh_d ?? "–"}</td>
     <td>${tTxt(o.t30)}</td><td>${tTxt(o.t40)}</td><td>${o.pe != null ? fmt(o.pe, 1) : o.peNeg ? '<span class="dn">ขาดทุน</span>' : "–"}</td><td>${o.mdays == null ? "–" : o.mdays > 0 ? `<span class="up">+${o.mdays}</span>` : `<span class="dn">${o.mdays}</span>`}</td><td>${stopOf(o) == null ? "–" : fmt(stopOf(o)) + ` <span class="dn">(${fmt((stopOf(o) / o.c - 1) * 100, 1)}%)</span>`}</td><td>${fmt(o.val, 1)}</td><td>${o.ribbon ? '<span class="tag">เรียง</span>' : ""}</td></tr>`).join("")
     : `<tr><td colspan="17" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b><span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${bkBox(o)}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
       <span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ติด ${o.streak} วัน</span>
@@ -430,7 +463,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${hChip(o)}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
+      ${hChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }
@@ -497,6 +530,10 @@ async function openChart(t) {
     const sp = e12 * (1 - slPct() / 100);
     cs.createPriceLine({price: sp, color: "#c62828", lineWidth: 2, lineStyle: 2, axisLabelVisible: true,
       title: `ตัดขาดทุน −${fmt(slPct(), 1)}% จาก EMA12${d === d0 ? "" : " (W)"}`});
+  }
+  if (r && r.bk != null && r.bkc) {   // เบรกเอาต์: ราคาตั้งซื้อ / เป้า +10% / ตัดขาดทุน −10%
+    for (const [p, c, tt] of [[r.bkc, "#f9a825", "ตั้งซื้อ (ปิดวันเบรก)"], [r.bkc * 1.1, "#2e7d32", "เป้า +10%"], [r.bkc * 0.9, "#ad1457", "ตัด −10% จากราคาซื้อ"]])
+      cs.createPriceLine({price: p, color: c, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: tt});
   }
   const vs = mainC.addHistogramSeries({priceFormat: {type: "volume"}, priceScaleId: "vol", lastValueVisible: false, priceLineVisible: false});
   mainC.priceScale("vol").applyOptions({scaleMargins: {top: .82, bottom: 0}});
@@ -594,7 +631,7 @@ $("resetAll").onclick = () => {   // ล้างค่าที่จำไว�
   document.querySelectorAll("#setBox input[type=checkbox]").forEach(x => x.checked = false);
   document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
   const defs = {th: 0, minv: 0, slPct: 15, nlMin: 6, nlMax: 12, r30Lv: 30, r30Min: 6, r30Max: 12, r40Lv: 40, r40Min: 1, r40Max: 12,
-    mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
+    bkDays: 5, atrMin: 2.5, mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
     slN: 20, slRmin: 0.8, slRnow: 60, slMmin: 0.15, slMw: 8, slR2: 0.5};
   for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
   $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();
@@ -605,6 +642,11 @@ $("shotH").onclick = () => {
   $("hOn").checked = true; $("th").value = 0; CHART_TF = "H"; apply();
 };
 $("shotW").onclick = () => shotPreset("W", 48, 70);
+$("bkPreset").onclick = () => {   // ชุดที่ผลทดสอบย้อนหลังดีสุด: เบรกเอาต์ 20 วัน + วอลุ่ม + สัปดาห์ขึ้น + ATR ≥2.5% — ปิดเงื่อนไขอื่น
+  for (const id of ["nlOn","nhOn","r30On","r40On","mcOn","a800","rib","drOnly","szOn","srOn","peOn","slR","slM","hOn","bkWait"]) $(id).checked = false;
+  $("bkOn").checked = $("atrOn").checked = true; $("bkDays").value = 5; $("atrMin").value = 2.5;
+  $("th").value = 0; CHART_TF = "D"; $("mSort").value = "val"; sortK = "val"; sortD = -1; apply();
+};
 $("chPair").onclick = e => { const b = e.target.closest("button[data-p]"); if (b) openChart(b.dataset.p); };
 $("close").onclick = () => history.state && history.state.chart ? history.back() : closeChart();
 window.onpopstate = closeChart;   // ปุ่มย้อนกลับของมือถือ = ปิดกราฟ

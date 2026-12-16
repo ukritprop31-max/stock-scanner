@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timezone
 
 import numpy as np
+import pandas as pd
 
 import scanner_core as C
 
@@ -77,6 +78,60 @@ def weekly_fields(df):
                 "wmdays": macd_days(wi)}
     except Exception:
         return {}
+
+
+def breakout_fields(df, ind, days=5):
+    """เบรกเอาต์ (ผลทดสอบย้อนหลังดีสุด): ปิดทะลุ High 20 วัน + วอลุ่ม >1.5x เฉลี่ย 20 วัน
+    + สัปดาห์ขาขึ้น (MACD>Signal, RSI 50-70) + ATR 14 ≥2.5% ของราคา
+    bk = เบรกล่าสุดกี่วันทำการก่อน (0 = วันนี้, ดูย้อน 'days' วัน), bkc = ราคาปิดวันเบรก (ราคาตั้งรับ),
+    bkt = หลังวันเบรกราคาเคยย่อลงมาแตะราคาตั้งรับแล้วหรือยัง, atr = ATR% ล่าสุด"""
+    try:
+        c, v = df["Close"], df["Volume"]
+        pc = c.shift(1)
+        tr = pd.concat([df["High"] - df["Low"], (df["High"] - pc).abs(), (df["Low"] - pc).abs()], axis=1).max(axis=1)
+        atr = tr.rolling(14).mean() / c * 100
+        out = {"atr": C._f(atr.iloc[-1])}
+        wk = C.weekly(df)
+        if df.index[-1].weekday() < 4:       # สัปดาห์นี้ยังไม่จบ -> ใช้สัปดาห์ที่ปิดแล้ว (ให้ตรงกับที่ทดสอบย้อนหลัง)
+            wk = wk.iloc[:-1]
+        wi = C.indicators(wk)
+        w_up = ((wi["macd"] > wi["msig"]) & wi["rsi"].between(50, 70)).reindex(df.index, method="ffill").fillna(False)
+        brk = (c > df["High"].shift(1).rolling(20).max()) & (v > 1.5 * v.rolling(20).mean())
+        sig = (brk & w_up & (atr >= 2.5) & ind["ema200"].notna()).fillna(False).values
+        for k in range(min(days, len(sig))):
+            i = len(sig) - 1 - k
+            if sig[i]:
+                bkc = float(c.iloc[i])
+                after = df["Low"].iloc[i + 1:]
+                out.update({"bk": k, "bkc": C._f(bkc, 4), "bkt": bool(len(after) and after.min() <= bkc),
+                            "bkv": C._f(float(v.iloc[i] / v.iloc[i - 20:i].mean()), 1)})
+                break
+        return out
+    except Exception:
+        return {}
+
+
+def regime(data):
+    """ทิศทางตลาด: ดัชนีปิดเหนือหรือใต้ EMA200 (SET และ S&P 500)"""
+    out = {}
+    src = {"SET": data.get("SET.INDEX"), "S&P 500": None}
+    try:
+        src["S&P 500"] = C.download_prices(["^GSPC"]).get("^GSPC")
+    except Exception as e:
+        print("S&P 500:", e)
+    if src["SET"] is None:
+        try:
+            src["SET"] = C.fetch_th_indexes(["SET.INDEX"]).get("SET.INDEX")
+        except Exception as e:
+            print("SET:", e)
+    for k, df in src.items():
+        if df is None or len(df) < 210:
+            continue
+        e200 = float(C.ema(df["Close"], 200).iloc[-1]); c = float(df["Close"].iloc[-1])
+        out[k] = {"c": round(c, 2), "e200": round(e200, 2), "up": c > e200, "d": round((c / e200 - 1) * 100, 2),
+                  "date": df.index[-1].strftime("%Y-%m-%d")}
+    print("ทิศทางตลาด:", out)
+    return out
 
 
 def months(today, d):
@@ -159,6 +214,7 @@ def main():
                 **weekly_fields(df),
                 **hourly_fields(hourly.get(t)),
                 **pe_fields(pe_cache.get(t), close),
+                **breakout_fields(df, ind),
                 # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
@@ -220,6 +276,10 @@ def main():
     print(f"SHOT-H (MACD 1 ชม. ตัดขึ้นใน 3 แท่ง + กำลังขึ้น + RSI 1 ชม. 60-75): {len(hs)} ตัว:",
           ", ".join(f'{r["t"]}(RSI {r["hrsi"]}, {r["hmb"]} แท่ง, {r["ht"]})' for r in hs[:40]))
 
+    bk = [r for r in rows if r.get("bk") is not None]
+    print(f"BREAKOUT (ทะลุ High 20 วัน + วอลุ่ม 1.5x + สัปดาห์ขึ้น + ATR≥2.5% ภายใน 5 วัน): {len(bk)} ตัว:",
+          ", ".join(f'{r["t"]}({r["bk"]} วันก่อน, ตั้งรับ {r["bkc"]})' for r in sorted(bk, key=lambda r: r["bk"])[:60]))
+
     missing = len(tickers) - len(data)
     if missing:
         errors.append(f"ดึงข้อมูลไม่ได้ {missing} ตัว (ชื่อย่อผิดหรือเลิกซื้อขาย)")
@@ -228,6 +288,7 @@ def main():
         "markets": {k: v[0] for k, v in C.UNIVERSES.items()},
         "count": len(rows), "errors": errors, "info": info, "drq": C.DR_QUOTES,
         "dr_updated": json.load(open(C.DR_FILE, encoding="utf-8")).get("fetched") if os.path.exists(C.DR_FILE) else None,
+        "regime": regime(data),
         "rows": rows,
     }
     with open(os.path.join(OUT, "scan.json"), "w", encoding="utf-8") as f:
