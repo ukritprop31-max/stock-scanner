@@ -1,0 +1,23 @@
+name: Backtest รอบ 4 (ย่อต่ำกว่าราคาตั้งซื้อ)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [backtest4.py]
+
+permissions:
+  contents: read
+
+jobs:
+  backtest4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python backtest4.py
