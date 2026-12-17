@@ -81,7 +81,12 @@ def main():
                        np.where(X["d"] < pd.Timestamp("2023-01-01"), "2564-2565", "2566-2568"))
         for g in ["ทั้งหมด", "สหรัฐฯ", "ไทย", "อื่นๆ"]:
             for p in ["รวม", "2559-2563", "2564-2565", "2566-2568"]:
-                x = X[((X["reg"] == g) if g != "ทั้งหมด" else True) & ((per == p) if p != "รวม" else True)]
+                mk = np.ones(len(X), bool)
+                if g != "ทั้งหมด":
+                    mk &= (X["reg"] == g).values
+                if p != "รวม":
+                    mk &= per == p
+                x = X[mk]
                 if len(x) < 30:
                     continue
                 print("BT13|" + json.dumps({"s": name, "reg": g, "per": p, "n": len(x),
