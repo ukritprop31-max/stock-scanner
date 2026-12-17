@@ -133,7 +133,7 @@ def main():
     # หุ้นที่เข้าเงื่อนไขวันนี้
     pe = C.load_pe()
     RN = rules(N)
-    for name in ["T2", "T3", "M2", "M3", "H1", "R1"]:
+    for name in ["M2", "M3", "P1"]:
         x = N[RN[name]].sort_values("mom", ascending=False)
         for t, r in x.iterrows():
             rec = pe.get(r["t"]) or {}
