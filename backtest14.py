@@ -113,7 +113,7 @@ def main():
                 continue
             q = pd.qcut(Y["yb_pre"], 5, labels=False, duplicates="drop")
             print("VAL|" + json.dumps({"reg": g, "ep": f"{eps[k][0].date()}→{eps[k][1].date()}", "n": len(Y),
-                                       "spearman": round(float(Y["yb_pre"].corr(Y[col], method="spearman")), 3),
+                                       "spearman": round(float(Y["yb_pre"].rank().corr(Y[col].rank())), 3),
                                        "q_low": round(float(Y[q == q.min()][col].mean() * 100), 1),
                                        "q_high": round(float(Y[q == q.max()][col].mean() * 100), 1)}, ensure_ascii=False))
         # ช่วงก่อนหน้าทำนายช่วงถัดไปได้ไหม (ผลจริงในช่วงยีลด์พุ่ง → ช่วงต่อไป)
@@ -123,7 +123,7 @@ def main():
                 continue
             q = pd.qcut(Y[f"ex{a}"], 5, labels=False, duplicates="drop")
             print("VAL|" + json.dumps({"reg": g, "ep": f"ช่วง {a}→ช่วง {b_}", "n": len(Y),
-                                       "spearman": round(float(Y[f"ex{a}"].corr(Y[f"ex{b_}"], method="spearman")), 3),
+                                       "spearman": round(float(Y[f"ex{a}"].rank().corr(Y[f"ex{b_}"].rank())), 3),
                                        "q_low": round(float(Y[q == q.min()][f"ex{b_}"].mean() * 100), 1),
                                        "q_high": round(float(Y[q == q.max()][f"ex{b_}"].mean() * 100), 1)}, ensure_ascii=False))
     # รายชื่อ: ชนะดัชนีในช่วงยีลด์พุ่งเกือบทุกช่วง + ความไวต่อยีลด์ไม่ติดลบ
