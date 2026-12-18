@@ -188,6 +188,11 @@
       <div class="row">
         <label><input type="checkbox" id="rrOn"> เฉพาะหุ้นที่ชนะดัชนีตลาดของตัวเองในช่วงบอนด์ยีลด์สหรัฐฯ 10 ปีพุ่งเกือบทุกครั้ง</label>
       </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="rrPeOn"> กรอง P/E ไม่เกิน</label>
+        <input type="number" id="rrPeMax" value="15" min="1" step="1" style="width:60px"> เท่า
+        <label style="margin-left:8px"><input type="checkbox" id="rrPeNA"> รวมตัวที่ไม่มีข้อมูล P/E</label>
+      </div>
       <div class="note" id="rrNote">เกณฑ์: ชนะดัชนี ≥60% ของช่วงยีลด์พุ่ง (ย้อนหลัง 10 ปี) รวมช่วงล่าสุด และราคาไม่ร่วงตามเวลายีลด์ขึ้น · อัปเดตทุกวันเสาร์ · ใช้เป็นกันชนพอร์ต ไม่ใช่ตัวหาหุ้นวิ่ง · ตรวจย้อนหลังแล้วช่วยได้ 4 ใน 5 รอบ ไม่ใช่การันตี<span id="rrEp"></span></div>
     </div>
     <div class="shot">
@@ -284,7 +289,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["rrOn","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["rrOn","rrPeOn","rrPeMax","rrPeNA","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -376,6 +381,10 @@ function apply() {
     }
     if (o.atrOn && !(r.atr >= +o.atrMin)) return false;
     if (o.rrOn && !r.rr) return false;      // ทนบอนด์ยีลด์
+    if (o.rrPeOn) {                          // P/E ไม่เกิน rrPeMax เท่า (หุ้นขาดทุนไม่ผ่าน)
+      if (r.pe != null) { if (r.pe <= 0 || r.pe > +o.rrPeMax) return false; }
+      else if (r.peNeg || !o.rrPeNA) return false;
+    }
     if (o.peOn) {               // P/E ไม่เกิน peMax เท่า (หุ้นขาดทุนไม่ผ่าน)
       if (r.pe != null) { if (r.pe > +o.peMax) return false; }
       else if (r.peNeg || !o.peNA) return false;
@@ -444,7 +453,7 @@ function bkBox(o) {
     `ราคาตั้งซื้อ (ปิดวันเบรก) <b>${fmt(o.bkc)}</b> · ${now}<br>` +
     `ถ้าซื้อที่ <b>${fmt(px)}</b>${dip > 0 ? " (ราคาตอนนี้)" : ""} → เป้า +10% <b>${fmt(px * 1.1)}</b> · ตัดขาดทุน −10% <b>${fmt(px * 0.9)}</b></div>`;
 }
-const rrChip = o => o.rr ? `<span class="chip rrc" title="ชนะดัชนีในช่วงบอนด์ยีลด์พุ่ง ${o.rr.w}/${o.rr.n} ช่วง · เฉลี่ยชนะ ${fmt(o.rr.x, 1)}% · ช่วงล่าสุด ${o.rr.last >= 0 ? "+" : ""}${fmt(o.rr.last, 1)}%">🛡️ ทนยีลด์ ${o.rr.w}/${o.rr.n}</span>` : "";
+const rrChip = o => o.rr ? `<span class="chip rrc" title="ชนะดัชนีในช่วงบอนด์ยีลด์พุ่ง ${o.rr.w}/${o.rr.n} ช่วง · เฉลี่ยชนะ ${fmt(o.rr.x, 1)}% · ช่วงล่าสุด ${o.rr.last >= 0 ? "+" : ""}${fmt(o.rr.last, 1)}%">🛡️ ทนยีลด์ ${o.rr.w}/${o.rr.n}${o.pe != null ? ` · P/E ${fmt(o.pe, 1)}` : o.peNeg ? " · P/E – (ขาดทุน)" : ""}</span>` : "";
 const atrChip = o => o.atr == null ? "" : `<span class="chip">ATR ${fmt(o.atr, 1)}%</span>`;
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
   : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
@@ -653,7 +662,7 @@ $("resetAll").onclick = () => {   // ล้างค่าที่จำไว�
   document.querySelectorAll("#setBox input[type=checkbox]").forEach(x => x.checked = false);
   document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
   const defs = {th: 0, minv: 0, slPct: 15, nlMin: 6, nlMax: 12, r30Lv: 30, r30Min: 6, r30Max: 12, r40Lv: 40, r40Min: 1, r40Max: 12,
-    bkDays: 5, atrMin: 2.5, bkMax: 8, mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
+    bkDays: 5, atrMin: 2.5, bkMax: 8, rrPeMax: 15, mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
     slN: 20, slRmin: 0.8, slRnow: 60, slMmin: 0.15, slMw: 8, slR2: 0.5};
   for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
   $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();
