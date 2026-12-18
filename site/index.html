@@ -56,6 +56,7 @@
   .stop .mut{font-weight:400;color:var(--mut);font-size:12px}
   .shot{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:8px;padding:8px 10px;margin-bottom:10px}
   .shotH{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rrc,.chip.rrc{background:#e3f2fd;color:#0d47a1;border-radius:10px;padding:1px 6px}
   .regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .regs span{font-size:12px;border-radius:12px;padding:3px 10px;font-weight:600}
   .regs .rup{background:#e8f5e9;color:#1b5e20}.regs .rdn{background:#fdecea;color:#b71c1c}
@@ -183,6 +184,13 @@
       <div class="note">วิธีที่ทดสอบแล้วได้ผลดีสุด: ตั้งซื้อที่ราคาปิดวันเบรก ภายใน 5 วันทำการ · ถ้าราคาย่อต่ำกว่านั้น (ไม่เกินราว 8%) ผลทดสอบยังดีพอกัน · เป้า +10% และตัดขาดทุน −10% คิดจากราคาที่ซื้อได้จริง · หุ้นไทยควรเล่นช่วงที่ SET อยู่เหนือ EMA200 · สัปดาห์ขาขึ้น = MACD(W) เหนือ Signal และ RSI(W) 50–70</div>
     </div>
     <div class="shot">
+      <div class="shotH">🛡️ ทนบอนด์ยีลด์ / เฟดขึ้นดอกเบี้ย</div>
+      <div class="row">
+        <label><input type="checkbox" id="rrOn"> เฉพาะหุ้นที่ชนะดัชนีตลาดของตัวเองในช่วงบอนด์ยีลด์สหรัฐฯ 10 ปีพุ่งเกือบทุกครั้ง</label>
+      </div>
+      <div class="note" id="rrNote">เกณฑ์: ชนะดัชนี ≥60% ของช่วงยีลด์พุ่ง (ย้อนหลัง 10 ปี) รวมช่วงล่าสุด และราคาไม่ร่วงตามเวลายีลด์ขึ้น · อัปเดตทุกวันเสาร์ · ใช้เป็นกันชนพอร์ต ไม่ใช่ตัวหาหุ้นวิ่ง · ตรวจย้อนหลังแล้วช่วยได้ 4 ใน 5 รอบ ไม่ใช่การันตี<span id="rrEp"></span></div>
+    </div>
+    <div class="shot">
       <div class="shotH">📈 ความชันรายสัปดาห์ (ขาขึ้นต่อเนื่อง)
         <button type="button" id="slopeOnly">ใช้เฉพาะเงื่อนไขความชัน</button></div>
       <div class="row">
@@ -276,7 +284,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["rrOn","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -292,6 +300,8 @@ async function load() {
   const info = [...(DATA.info || [])];
   if (DATA.dr_updated) info.push(`รายชื่อ DR ไทยอัปเดตล่าสุด ${DATA.dr_updated}`);
   $("info").innerHTML = info.map(e => "• " + e).join("<br>");
+  const ri = DATA.rr_info;
+  if (ri && ri.episodes) $("rrEp").innerHTML = `<br>ช่วงยีลด์พุ่งที่ใช้: ${ri.episodes.map(e => `${e.from.slice(0, 7)}→${e.to.slice(0, 7)} (${e.y0}%→${e.y1}%)`).join(" · ")} · ผ่านเกณฑ์ ${ri.count} ตัว · อัปเดต ${ri.updated}`;
   $("reg").innerHTML = Object.entries(DATA.regime || {}).map(([k, x]) =>
     `<span class="${x.up ? "rup" : "rdn"}" title="ปิด ${fmt(x.c)} · EMA200 ${fmt(x.e200)} · ${x.date}">${x.up ? "▲" : "▼"} ${k} ${x.up ? "เหนือ" : "ใต้"} EMA200 (${x.d >= 0 ? "+" : ""}${fmt(x.d)}%)</span>`).join("");
   const saved = store.get("cloudSet") || {};
@@ -365,6 +375,7 @@ function apply() {
       if (o.bkMaxOn && r.c != null && (1 - r.c / r.bkc) * 100 > +o.bkMax) return false;   // ย่อลงต่ำกว่าราคาตั้งซื้อเกินที่กำหนด
     }
     if (o.atrOn && !(r.atr >= +o.atrMin)) return false;
+    if (o.rrOn && !r.rr) return false;      // ทนบอนด์ยีลด์
     if (o.peOn) {               // P/E ไม่เกิน peMax เท่า (หุ้นขาดทุนไม่ผ่าน)
       if (r.pe != null) { if (r.pe > +o.peMax) return false; }
       else if (r.peNeg || !o.peNA) return false;
@@ -433,6 +444,7 @@ function bkBox(o) {
     `ราคาตั้งซื้อ (ปิดวันเบรก) <b>${fmt(o.bkc)}</b> · ${now}<br>` +
     `ถ้าซื้อที่ <b>${fmt(px)}</b>${dip > 0 ? " (ราคาตอนนี้)" : ""} → เป้า +10% <b>${fmt(px * 1.1)}</b> · ตัดขาดทุน −10% <b>${fmt(px * 0.9)}</b></div>`;
 }
+const rrChip = o => o.rr ? `<span class="chip rrc" title="ชนะดัชนีในช่วงบอนด์ยีลด์พุ่ง ${o.rr.w}/${o.rr.n} ช่วง · เฉลี่ยชนะ ${fmt(o.rr.x, 1)}% · ช่วงล่าสุด ${o.rr.last >= 0 ? "+" : ""}${fmt(o.rr.last, 1)}%">🛡️ ทนยีลด์ ${o.rr.w}/${o.rr.n}</span>` : "";
 const atrChip = o => o.atr == null ? "" : `<span class="chip">ATR ${fmt(o.atr, 1)}%</span>`;
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
   : o.peNeg ? `<span class="chip" style="color:#b71c1c">P/E – (ขาดทุน)</span>` : "";
@@ -457,7 +469,7 @@ function render() {
   const nlTxt = o => o.nl_m == null ? "> 4 ปี" : fmt(o.nl_m, 1);
   const tTxt = m => m == null ? "> 4 ปี" : fmt(m, 1);
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
-    <td><b>${o.t}</b>${o.bk != null ? `<div class="drs">🚀 เบรก${bkWhen(o)} · ตั้งซื้อ ${fmt(o.bkc)}${o.c < o.bkc ? ` (ตอนนี้ต่ำกว่า ${fmt((1 - o.c / o.bkc) * 100, 1)}%)` : ""}</div>` : ""}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
+    <td><b>${o.t}</b>${o.rr ? ` <span class="rrc" style="font-size:11px">🛡️${o.rr.w}/${o.rr.n}</span>` : ""}${o.bk != null ? `<div class="drs">🚀 เบรก${bkWhen(o)} · ตั้งซื้อ ${fmt(o.bkc)}${o.c < o.bkc ? ` (ตอนนี้ต่ำกว่า ${fmt((1 - o.c / o.bkc) * 100, 1)}%)` : ""}</div>` : ""}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${o.streak}</td><td>${pc(o.d800)}</td><td>${pc(o.d200)}</td><td>${nlTxt(o)}</td><td>${o.nh_d ?? "–"}</td>
     <td>${tTxt(o.t30)}</td><td>${tTxt(o.t40)}</td><td>${o.pe != null ? fmt(o.pe, 1) : o.peNeg ? '<span class="dn">ขาดทุน</span>' : "–"}</td><td>${o.mdays == null ? "–" : o.mdays > 0 ? `<span class="up">+${o.mdays}</span>` : `<span class="dn">${o.mdays}</span>`}</td><td>${stopOf(o) == null ? "–" : fmt(stopOf(o)) + ` <span class="dn">(${fmt((stopOf(o) / o.c - 1) * 100, 1)}%)</span>`}</td><td>${fmt(o.val, 1)}</td><td>${o.ribbon ? '<span class="tag">เรียง</span>' : ""}</td></tr>`).join("")
     : `<tr><td colspan="17" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
@@ -472,7 +484,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${hChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
+      ${rrChip(o)}${hChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }

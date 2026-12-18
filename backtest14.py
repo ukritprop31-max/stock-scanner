@@ -138,7 +138,32 @@ def main():
                                                 "pe": (r["c"] / rec["eq"]) if rec.get("eq") else None,
                                                 "mk": ",".join(sorted(markets.get(r["t"], [])))}.items()},
                                   ensure_ascii=False, default=str))
+    export(D, eps, exk)
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
+
+
+def export(D, eps, exk):
+    """เขียน rate_resilient.json ให้เว็บสแกน: เฉพาะหุ้นที่ผ่านเกณฑ์ "ทนบอนด์ยีลด์"
+    เกณฑ์: มีข้อมูล ≥5 ช่วง, ชนะดัชนี ≥60% ของช่วง, ช่วงล่าสุดชนะดัชนี, ความไวต่อยีลด์ (ก่อน 2022) ไม่ติดลบ
+    และ (ยกเว้นหุ้นไทยที่ข้อมูลดัชนีสั้น) ความไวทั้งหมด > 0 และชนะดัชนีในช่วงก่อนล่าสุดด้วย"""
+    import os
+    last, prev = exk[-1], exk[-2]
+    out = {}
+    for _, r in D.iterrows():
+        n, w = int(r["n_ep"]), int(r["n_win"])
+        if n < 5 or w / n < 0.6 or not (r.get(last) > 0):
+            continue
+        if pd.notna(r["yb_pre"]) and r["yb_pre"] <= 0:
+            continue
+        if r["reg"] != "ไทย" and (not (r["yb"] > 0) or not (r.get(prev) > 0)):
+            continue
+        out[r["t"]] = {"w": w, "n": n, "x": round(float(r["ex_avg"]) * 100, 1), "last": round(float(r[last]) * 100, 1)}
+    js = {"updated": time.strftime("%Y-%m-%d"), "count": len(out),
+          "episodes": [{"from": str(a.date()), "to": str(b.date()), "y0": round(y0, 2), "y1": round(y1, 2)} for a, b, y0, y1 in eps],
+          "stocks": out}
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rate_resilient.json"), "w", encoding="utf-8") as f:
+        json.dump(js, f, ensure_ascii=False, indent=0)
+    print("ทนบอนด์ยีลด์:", len(out), "ตัว:", ", ".join(sorted(out)))
 
 
 if __name__ == "__main__":
