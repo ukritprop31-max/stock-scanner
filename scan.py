@@ -39,14 +39,22 @@ def macd_days(ind):
 
 
 def pe_fields(rec, close):
-    """P/E ล่าสุด = ราคาปิดวันนี้ / กำไรต่อหุ้น (จากแคช)"""
+    """P/E จากกำไรต่อหุ้นที่เก็บไว้ + ข้อมูลพื้นฐานสำหรับคะแนนถือยาว (fd)"""
     if not rec:
         return {}
+    out = {}
     if rec.get("eq"):
-        return {"pe": round(close / rec["eq"], 1)}
-    if rec.get("neg"):
-        return {"peNeg": True}
-    return {"peNA": True}
+        out["pe"] = round(close / rec["eq"], 1)
+    elif rec.get("neg"):
+        out["peNeg"] = True
+    else:
+        out["peNA"] = True
+    f = dict(rec.get("f") or {})
+    if f.get("feq"):
+        f["fpe"] = round(close / f.pop("feq"), 1)
+    if f:
+        out["fd"] = f
+    return out
 
 
 def hourly_fields(hdf):

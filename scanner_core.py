@@ -609,7 +609,7 @@ def load_pe():
         return {}
 
 
-def refresh_pe(tickers, max_new=700, stale_days=7, budget_sec=300, workers=8):
+def refresh_pe(tickers, max_new=1500, stale_days=7, budget_sec=420, workers=8):
     """อัปเดตข้อมูล P/E ของหุ้นที่ยังไม่มีหรือเก่ากว่า stale_days วัน (จำกัดจำนวน/เวลาต่อรอบ)"""
     import yfinance as yf
     from concurrent.futures import ThreadPoolExecutor, wait
@@ -619,7 +619,7 @@ def refresh_pe(tickers, max_new=700, stale_days=7, budget_sec=300, workers=8):
 
     def stale(t):
         x = cache.get(t)
-        if not x:
+        if not x or "f" not in x:                 # ยังไม่มีข้อมูลพื้นฐาน (เพิ่มเมื่อ ธ.ค. 2569) -> ดึงใหม่
             return True
         try:
             return (today - date.fromisoformat(x["d"])).days >= stale_days
@@ -640,6 +640,17 @@ def refresh_pe(tickers, max_new=700, stale_days=7, budget_sec=300, workers=8):
             rec["eq"] = round(px / pe, 6)            # กำไรต่อหุ้น (สกุลเงินเดียวกับราคา)
         elif isinstance(eps, (int, float)) and eps < 0:
             rec["neg"] = True                        # ขาดทุน -> ไม่มี P/E
+        # ข้อมูลพื้นฐานสำหรับคัดหุ้นถือยาว (Yahoo; อาจไม่มีครบทุกตัว)
+        num = lambda k: info.get(k) if isinstance(info.get(k), (int, float)) else None
+        f = {"rg": num("revenueGrowth"), "eg": num("earningsGrowth"), "roe": num("returnOnEquity"),
+             "de": num("debtToEquity"), "pm": num("profitMargins"), "peg": num("trailingPegRatio") or num("pegRatio")}
+        fcf = num("freeCashflow")
+        if fcf is not None:
+            f["fcf"] = 1 if fcf > 0 else -1
+        fpe = num("forwardPE")
+        if fpe and fpe > 0 and px:
+            f["feq"] = round(px / fpe, 6)            # กำไรต่อหุ้นคาดการณ์ปีหน้า
+        rec["f"] = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in f.items() if v is not None}
         return t, rec
 
     ok = 0
