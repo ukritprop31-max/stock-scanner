@@ -66,6 +66,9 @@ def main():
         sh = hrib & (hi["rsi"].values > 47) & (hi["macd"].values > 0) & (hi["msig"].values > 0)
         ux = (hi["ema12"].values < hi["ema800"].values) & (hi["msig"].values < 0)
         ux[:800] = False
+        x800 = c < hi["ema800"].values; x800[:800] = False          # ราคาปิด 1 ชม. หลุด EMA800
+        e12x = hi["ema12"].values < hi["ema800"].values; e12x[:800] = False   # EMA12 ตัดลงใต้ EMA800 อย่างเดียว
+        EXITS = {"UX": ux, "X800": x800, "E12": e12x}
         di = C.indicators(df)
         D = [di[f"ema{k}"] for k in C.EMA_LENS]
         drib = np.all([(D[i] > D[i + 1]).values for i in range(5)], axis=0)
@@ -100,7 +103,7 @@ def main():
                     bkdh.append(got)
         sig["BK"], sig["BK+SD"], sig["BK+SH"], sig["BK+SD+SH"] = bk, bkd, bkh, bkdh
         for name, lst in sig.items():
-            for ex in ("T10", "UX"):
+            for ex in ("T10", "UX", "X800", "E12", "MIX"):
                 busy = -1
                 for e, px, lim in lst:
                     if e < 801 or e <= busy or e >= n - 1:
@@ -110,8 +113,15 @@ def main():
                         if r is None:
                             continue
                         res = (r[0], r[1]); busy = r[3]
+                    elif ex == "MIX":        # ขาย 90% ที่ +10% ที่เหลือขายตามชอตควรออก; ถ้าชอตออกมาก่อนถึง +10% ขายหมด
+                        r0 = ux_exit(e, px, c, ux)
+                        hit = next((k for k in range(e + (1 if lim else 0), r0[2] + 1) if h[k] >= px * 1.10), None)
+                        if hit is None:
+                            res = (r0[0], r0[1]); busy = r0[2]
+                        else:
+                            res = (0.9 * 0.10 + 0.1 * r0[0], r0[1]); busy = hit
                     else:
-                        r = ux_exit(e, px, c, ux)
+                        r = ux_exit(e, px, c, EXITS[ex])
                         res = (r[0], r[1]); busy = r[2]
                     per = "ก่อน ธ.ค.68" if idx[e] < B3.SPLIT else "ปีล่าสุด"
                     for g in ("ทั้งหมด", rg):
