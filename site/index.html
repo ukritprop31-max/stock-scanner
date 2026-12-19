@@ -56,6 +56,17 @@
   .stop .mut{font-weight:400;color:var(--mut);font-size:12px}
   .shot{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:8px;padding:8px 10px;margin-bottom:10px}
   .shotH{font-weight:600;font-size:14px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hold{border:1px solid #f9a825;background:#fff;color:#8d6e00;border-radius:12px;padding:1px 8px;font-size:12px;margin:0 6px;cursor:pointer}
+  .hold.on{background:#fff3c4;font-weight:700}
+  .chip.shc{background:#ede7f6;color:#4527a0}
+  .hrow{border:1px solid #e0e0e0;border-radius:10px;padding:8px 10px;margin:8px 0;cursor:pointer}
+  .hrow .hmeta{font-size:13px;margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .hst{font-size:13px;margin-top:6px;border-radius:8px;padding:5px 8px}
+  .exitN .hst,.hst.exitN{background:#fdecea;color:#b71c1c;font-weight:700}
+  .exitW .hst,.hst.exitW{background:#fff8e1;color:#8d6e00}
+  .exitOk .hst,.hst.exitOk{background:#e8f5e9;color:#1b5e20}
+  .hrow.exitN{border-color:#e57373}
+  .hdel{border:0;background:none;color:#b71c1c;cursor:pointer;font-size:12px}
   .rrc,.chip.rrc{background:#e3f2fd;color:#0d47a1;border-radius:10px;padding:1px 6px}
   .regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
   .regs span{font-size:12px;border-radius:12px;padding:3px 10px;font-weight:600}
@@ -184,6 +195,20 @@
       <div class="note">วิธีที่ทดสอบแล้วได้ผลดีสุด: ตั้งซื้อที่ราคาปิดวันเบรก ภายใน 5 วันทำการ · ถ้าราคาย่อต่ำกว่านั้น (ไม่เกินราว 8%) ผลทดสอบยังดีพอกัน · เป้า +10% และตัดขาดทุน −10% คิดจากราคาที่ซื้อได้จริง · หุ้นไทยควรเล่นช่วงที่ SET อยู่เหนือ EMA200 · สัปดาห์ขาขึ้น = MACD(W) เหนือ Signal และ RSI(W) 50–70</div>
     </div>
     <div class="shot">
+      <div class="shotH">🎯 ชอตเข้าซื้อ (ติ๊กเอง)</div>
+      <div class="row">
+        <label><input type="checkbox" id="edOn"> รายวัน: RSI &gt;</label>
+        <input type="number" id="edR" value="50" min="0" max="100" step="1" style="width:60px">
+        <span>+ EMA 12&gt;26&gt;50&gt;100&gt;200&gt;800 เรียงสวย + MACD และ Signal &gt; 0</span>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="ehOn"> ราย 1 ชม.: RSI &gt;</label>
+        <input type="number" id="ehR" value="47" min="0" max="100" step="1" style="width:60px">
+        <span>+ EMA 12&gt;26&gt;50&gt;100&gt;200&gt;800 เรียงสวย (1 ชม.) + MACD และ Signal &gt; 0 (1 ชม.)</span>
+      </div>
+      <div class="note">ติ๊กได้ทีละช่องหรือทั้งสองช่อง · รายชั่วโมงมีเฉพาะกลุ่มธีม, SET100, หุ้นไทย, หุ้นแม่ของ DR และ Nasdaq-100 · อย่าลืมตั้ง "RSI-MA &gt;" ด้านบนเป็น 0 ถ้าไม่ต้องการกรองด้วย RSI-MA</div>
+    </div>
+    <div class="shot">
       <div class="shotH">🛡️ ทนบอนด์ยีลด์ / เฟดขึ้นดอกเบี้ย</div>
       <div class="row">
         <label><input type="checkbox" id="rrOn"> เฉพาะหุ้นที่ชนะดัชนีตลาดของตัวเองในช่วงบอนด์ยีลด์สหรัฐฯ 10 ปีพุ่งเกือบทุกครั้ง</label>
@@ -250,6 +275,12 @@
   </div>
   </details>
 
+  <div class="card" id="holdBox">
+    <h2>📌 หุ้นที่เล่นอยู่ <span id="holdN" class="mut"></span></h2>
+    <div id="holdList"></div>
+    <div class="note">กด ☆ บนการ์ดหุ้นเพื่อเพิ่มเข้ารายการนี้ · ช่องต้นทุนแก้เองได้ · ชอตควรออก = กราฟ 1 ชม. EMA12 ตัดลงใต้ EMA800 และ MACD Signal &lt; 0 · รายการเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น (มือถือกับคอมแยกกัน)</div>
+  </div>
+
   <div class="card">
     <h2 id="resTitle">ผลลัพธ์</h2>
     <input type="search" id="q" placeholder="ค้นหาหุ้นหรือ DR เช่น MRVL, MRVL23, TENCENT80, 600519" style="width:100%;margin-bottom:8px">
@@ -289,7 +320,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["rrOn","rrPeOn","rrPeMax","rrPeNA","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
+const IDS = ["edOn","edR","ehOn","ehR","rrOn","rrPeOn","rrPeMax","rrPeNA","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","hOn","hCross","hRmin","hRmax","slN","slR","slRmin","slRnow","slM","slMmin","slMw","slSm","slR2","peOn","peMax","peNA","szTf","szOn","szPct","szDays","srOn","srMin","srMax","mcOn","mcMin","mcMax","slPct","drOnly","th","minv","nlOn","nlMin","nlMax","nhOn","r30On","r30Lv","r30Min","r30Max","r40On","r40Lv","r40Min","r40Max","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -316,6 +347,7 @@ async function load() {
     $("unis").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}" ${on ? "checked" : ""}> ${v}</label>`);
   }
   for (const id of IDS) if (id in saved) { const el = $(id); if (el.type === "checkbox") el.checked = saved[id]; else el.value = saved[id]; }
+  renderHold();
   apply();
 }
 
@@ -380,6 +412,8 @@ function apply() {
       if (o.bkMaxOn && r.c != null && (1 - r.c / r.bkc) * 100 > +o.bkMax) return false;   // ย่อลงต่ำกว่าราคาตั้งซื้อเกินที่กำหนด
     }
     if (o.atrOn && !(r.atr >= +o.atrMin)) return false;
+    if (o.edOn && !shotDOk(r, +o.edR)) return false;   // ชอตเข้าซื้อรายวัน
+    if (o.ehOn && !shotHOk(r, +o.ehR)) return false;   // ชอตเข้าซื้อราย 1 ชม.
     if (o.rrOn && !r.rr) return false;      // ทนบอนด์ยีลด์
     if (o.rrPeOn) {                          // P/E ไม่เกิน rrPeMax เท่า (หุ้นขาดทุนไม่ผ่าน)
       if (r.pe != null) { if (r.pe <= 0 || r.pe > +o.rrPeMax) return false; }
@@ -453,6 +487,43 @@ function bkBox(o) {
     `ราคาตั้งซื้อ (ปิดวันเบรก) <b>${fmt(o.bkc)}</b> · ${now}<br>` +
     `ถ้าซื้อที่ <b>${fmt(px)}</b>${dip > 0 ? " (ราคาตอนนี้)" : ""} → เป้า +10% <b>${fmt(px * 1.1)}</b> · ตัดขาดทุน −10% <b>${fmt(px * 0.9)}</b></div>`;
 }
+// ---------- ชอตเข้าซื้อ / หุ้นที่เล่นอยู่ ----------
+const shotDOk = (r, rmin) => r.rsi > rmin && r.rib6 && r.macd > 0 && r.msig > 0;
+const shotHOk = (r, rmin) => r.hrsi > rmin && r.hrib6 && r.hmp && r.hsp;
+const shotChip = o => (shotDOk(o, +$("edR").value) ? '<span class="chip shc">🎯 ชอตรายวัน</span>' : "")
+  + (shotHOk(o, +$("ehR").value) ? '<span class="chip shc">🎯 ชอต 1 ชม.</span>' : "");
+let HOLD = store.get("holdings") || {};
+const isHeld = t => !!HOLD[t];
+function toggleHold(t) {
+  if (HOLD[t]) delete HOLD[t];
+  else { const r = BY[t]; HOLD[t] = {p: r ? r.c : null, d: new Date().toISOString().slice(0, 10)}; }
+  store.set("holdings", HOLD); renderHold(); render();
+}
+function exitState(r) {
+  if (!r) return {cls: "mut", txt: "ไม่มีข้อมูลในรอบสแกนนี้"};
+  if (r.he800 == null) return {cls: "mut", txt: "ไม่มีข้อมูลรายชั่วโมงพอสำหรับ EMA800 (1 ชม.)"};
+  const gap = (r.he12 / r.he800 - 1) * 100;
+  if (r.hx) return {cls: "exitN", txt: `🚪 ชอตควรออก: EMA12 (1 ชม.) อยู่ใต้ EMA800 มา ${r.hxb} แท่ง และ Signal &lt; 0`};
+  if (r.he12 < r.he800) return {cls: "exitW", txt: `⚠️ EMA12 (1 ชม.) หลุด EMA800 แล้ว ${r.hxb} แท่ง · รอ Signal &lt; 0 (ตอนนี้ ${fmt(r.hsg, 2)}%)`};
+  if (r.hsg < 0) return {cls: "exitW", txt: `⚠️ Signal (1 ชม.) &lt; 0 แต่ EMA12 ยังเหนือ EMA800 ${fmt(gap, 1)}%`};
+  return {cls: "exitOk", txt: `✅ ยังถือได้ · EMA12 (1 ชม.) เหนือ EMA800 ${fmt(gap, 1)}% · Signal ${fmt(r.hsg, 2)}%`};
+}
+function renderHold() {
+  const ts = Object.keys(HOLD);
+  $("holdN").textContent = `(${ts.length} ตัว)`;
+  $("holdList").innerHTML = ts.length ? ts.map(t => {
+    const r = BY[t], h = HOLD[t], st = exitState(r);
+    const pl = r && h.p ? (r.c / h.p - 1) * 100 : null;
+    return `<div class="hrow ${st.cls}" data-t="${t}">
+      <div class="top"><b>${t}</b><span class="px">${r ? fmt(r.c) + " " + pc(r.chg) : ""}</span></div>
+      <div class="hmeta">ต้นทุน <input type="number" class="hcost" data-hc="${t}" value="${h.p ?? ""}" step="any" style="width:90px">
+        ${pl == null ? "" : `กำไร/ขาดทุน <b class="${pl >= 0 ? "up" : "dn"}">${pl >= 0 ? "+" : ""}${fmt(pl, 1)}%</b>`}
+        <span class="mut">เพิ่มเมื่อ ${h.d}</span>
+        <button type="button" class="hdel" data-hd="${t}">✕ เอาออก</button></div>
+      <div class="hst">${st.txt}</div>${r ? `<div class="chips">${shotChip(r)}</div>` : ""}</div>`;
+  }).join("") : `<div class="empty">ยังไม่มี — กด ☆ บนการ์ดหุ้นที่คุณถืออยู่</div>`;
+}
+const holdBtn = o => `<button type="button" class="hold${isHeld(o.t) ? " on" : ""}" data-h="${o.t}">${isHeld(o.t) ? "★ เล่นอยู่" : "☆ เล่นอยู่"}</button>`;
 const rrChip = o => o.rr ? `<span class="chip rrc" title="ชนะดัชนีในช่วงบอนด์ยีลด์พุ่ง ${o.rr.w}/${o.rr.n} ช่วง · เฉลี่ยชนะ ${fmt(o.rr.x, 1)}% · ช่วงล่าสุด ${o.rr.last >= 0 ? "+" : ""}${fmt(o.rr.last, 1)}%">🛡️ ทนยีลด์ ${o.rr.w}/${o.rr.n}${o.pe != null ? ` · P/E ${fmt(o.pe, 1)}` : o.peNeg ? " · P/E – (ขาดทุน)" : ""}</span>` : "";
 const atrChip = o => o.atr == null ? "" : `<span class="chip">ATR ${fmt(o.atr, 1)}%</span>`;
 const peChip = o => o.pe != null ? `<span class="chip">P/E ${fmt(o.pe, 1)}</span>`
@@ -478,13 +549,13 @@ function render() {
   const nlTxt = o => o.nl_m == null ? "> 4 ปี" : fmt(o.nl_m, 1);
   const tTxt = m => m == null ? "> 4 ปี" : fmt(m, 1);
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
-    <td><b>${o.t}</b>${o.rr ? ` <span class="rrc" style="font-size:11px">🛡️${o.rr.w}/${o.rr.n}</span>` : ""}${o.bk != null ? `<div class="drs">🚀 เบรก${bkWhen(o)} · ตั้งซื้อ ${fmt(o.bkc)}${o.c < o.bkc ? ` (ตอนนี้ต่ำกว่า ${fmt((1 - o.c / o.bkc) * 100, 1)}%)` : ""}</div>` : ""}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
+    <td>${holdBtn(o)} <b>${o.t}</b>${o.rr ? ` <span class="rrc" style="font-size:11px">🛡️${o.rr.w}/${o.rr.n}</span>` : ""}${o.bk != null ? `<div class="drs">🚀 เบรก${bkWhen(o)} · ตั้งซื้อ ${fmt(o.bkc)}${o.c < o.bkc ? ` (ตอนนี้ต่ำกว่า ${fmt((1 - o.c / o.bkc) * 100, 1)}%)` : ""}</div>` : ""}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${o.streak}</td><td>${pc(o.d800)}</td><td>${pc(o.d200)}</td><td>${nlTxt(o)}</td><td>${o.nh_d ?? "–"}</td>
     <td>${tTxt(o.t30)}</td><td>${tTxt(o.t40)}</td><td>${o.pe != null ? fmt(o.pe, 1) : o.peNeg ? '<span class="dn">ขาดทุน</span>' : "–"}</td><td>${o.mdays == null ? "–" : o.mdays > 0 ? `<span class="up">+${o.mdays}</span>` : `<span class="dn">${o.mdays}</span>`}</td><td>${stopOf(o) == null ? "–" : fmt(stopOf(o)) + ` <span class="dn">(${fmt((stopOf(o) / o.c - 1) * 100, 1)}%)</span>`}</td><td>${fmt(o.val, 1)}</td><td>${o.ribbon ? '<span class="tag">เรียง</span>' : ""}</td></tr>`).join("")
     : `<tr><td colspan="17" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
-    <div class="top"><b>${o.t}</b><span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${bkBox(o)}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
+    <div class="top"><b>${o.t}</b>${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${bkBox(o)}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
       <span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ติด ${o.streak} วัน</span>
@@ -493,7 +564,7 @@ function render() {
       <span class="chip">New high ${o.nh_d == null ? "–" : o.nh_d + " วัน"}</span>
       <span class="chip">ชน ${L30} ${tTxt(o.t30)}${o.t30 == null ? "" : " ด."}</span>
       <span class="chip">ชน ${L40} ${tTxt(o.t40)}${o.t40 == null ? "" : " ด."}</span>
-      ${rrChip(o)}${hChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
+      ${shotChip(o)}${rrChip(o)}${hChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}${macdChip(o)}${zChip(o)}${(o2 => o2.slR || o2.slM ? slopeChip(o) : "")({slR: $("slR").checked, slM: $("slM").checked})}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }
@@ -501,8 +572,18 @@ function render() {
 document.querySelector("main").addEventListener("input", e => { if (e.target.closest("#setBox") || e.target.id === "q") apply(); });
 document.querySelectorAll("th").forEach(th => th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
 $("mSort").onchange = () => { sortK = $("mSort").value; sortD = sortK === "t" ? 1 : -1; render(); };
-const pick = e => { const el = e.target.closest("[data-t]"); if (el) openChart(el.dataset.t); };
-$("tb").onclick = pick; $("cards").onclick = pick;
+const pick = e => {
+  const hb = e.target.closest("[data-h]"); if (hb) { e.stopPropagation(); toggleHold(hb.dataset.h); return; }
+  const hd = e.target.closest("[data-hd]"); if (hd) { e.stopPropagation(); toggleHold(hd.dataset.hd); return; }
+  if (e.target.closest("input")) return;
+  const el = e.target.closest("[data-t]"); if (el) openChart(el.dataset.t);
+};
+$("tb").onclick = pick; $("cards").onclick = pick; $("holdList").onclick = pick;
+$("holdList").addEventListener("change", e => {
+  const t = e.target.dataset.hc; if (!t || !HOLD[t]) return;
+  const v = parseFloat(e.target.value); HOLD[t].p = isFinite(v) && v > 0 ? v : HOLD[t].p;
+  store.set("holdings", HOLD); renderHold();
+});
 
 // ---------------- กราฟ ----------------
 let CHART_TF = "D", CUR_T = null, macC = null, mainC, rsiC, CS = null, CD = null;
@@ -662,7 +743,7 @@ $("resetAll").onclick = () => {   // ล้างค่าที่จำไว�
   document.querySelectorAll("#setBox input[type=checkbox]").forEach(x => x.checked = false);
   document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
   const defs = {th: 0, minv: 0, slPct: 15, nlMin: 6, nlMax: 12, r30Lv: 30, r30Min: 6, r30Max: 12, r40Lv: 40, r40Min: 1, r40Max: 12,
-    bkDays: 5, atrMin: 2.5, bkMax: 8, rrPeMax: 15, mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
+    edR: 50, ehR: 47, bkDays: 5, atrMin: 2.5, bkMax: 8, rrPeMax: 15, mcMin: 1, mcMax: 0, peMax: 15, szTf: "W", szPct: 0.5, szDays: 5, srMin: 48, srMax: 70, hCross: 3, hRmin: 60, hRmax: 75,
     slN: 20, slRmin: 0.8, slRnow: 60, slMmin: 0.15, slMw: 8, slR2: 0.5};
   for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
   $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();

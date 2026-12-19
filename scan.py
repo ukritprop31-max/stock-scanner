@@ -56,7 +56,23 @@ def hourly_fields(hdf):
     try:
         hi = C.indicators(hdf)
         m = hi["macd"].dropna()
-        return {"hrsi": C._f(hi["rsi"].iloc[-1]), "hmb": macd_days(hi),
+        px = float(hdf["Close"].iloc[-1])
+        ok800 = len(hdf) >= 800                       # EMA800 รายชั่วโมงต้องมีข้อมูลอย่างน้อย 800 แท่ง
+        e = {n: float(hi[f"ema{n}"].iloc[-1]) for n in C.EMA_LENS}
+        rib6 = ok800 and all(e[a] > e[b] for a, b in zip(C.EMA_LENS[:-1], C.EMA_LENS[1:]))
+        sig = float(hi["msig"].iloc[-1])
+        ext = {"hrib6": bool(rib6), "hmp": bool(m.iloc[-1] > 0), "hsp": bool(sig > 0),
+               "hsg": C._f(sig / px * 100, 3), "he12": C._f(e[12], 4)}
+        if ok800:
+            below = (hi["ema12"] < hi["ema800"]).values
+            ext["he800"] = C._f(e[800], 4)
+            ext["hx"] = bool(below[-1] and sig < 0)   # ชอตควรออก: EMA12 อยู่ใต้ EMA800 และ Signal < 0
+            if below[-1]:                             # EMA12 ตัดลงใต้ EMA800 มากี่แท่งแล้ว
+                k = 0
+                while k < len(below) and below[-1 - k]:
+                    k += 1
+                ext["hxb"] = k
+        return {**ext, "hrsi": C._f(hi["rsi"].iloc[-1]), "hmb": macd_days(hi),
                 "hup": bool(m.iloc[-1] > m.iloc[-4]) if len(m) > 4 else None,
                 "hmz": C._f(float(m.iloc[-1] / hdf["Close"].iloc[-1] * 100), 3),
                 "ht": hdf.index[-1].tz_convert("Asia/Bangkok").strftime("%d/%m %H:%M")}
@@ -180,7 +196,7 @@ def main():
     rr = load_rr()
     # รายชั่วโมง: เฉพาะกลุ่มที่ใช้หาจังหวะเข้า (หุ้นธีม, SET100, หุ้นแม่ DR ไทย, Nasdaq-100)
     HOURLY_MKTS = {"theme", "set100", "thai", "thai_dr", "nasdaq100"}
-    hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS])
+    hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS], period="730d")
     always_chart = {"theme", "thai", "thai_dr", "set100", "th_index"}
     dr_map = {x["y"]: x for x in C.load_dr()}     # หุ้นแม่ -> รายชื่อ DR ในไทย
     rows = []
@@ -198,6 +214,8 @@ def main():
             e = {n: C._f(ind[f"ema{n}"].iloc[-1], 4) for n in C.EMA_LENS}
             ribbon = all(e[a] is not None and e[b] is not None and e[a] > e[b]
                          for a, b in zip(C.EMA_LENS[:5], C.EMA_LENS[1:5]))
+            rib6 = len(df) >= 800 and all(e[a] is not None and e[b] is not None and e[a] > e[b]
+                                          for a, b in zip(C.EMA_LENS[:-1], C.EMA_LENS[1:]))
             nl, nh = C.lows_highs(df)
             t30 = df.index[(ind["rsima"] <= R30_LEVEL).fillna(False).values]
             r30 = t30[-1] if len(t30) else None
@@ -230,7 +248,7 @@ def main():
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
                 "d200": C._f((close / e[200] - 1) * 100) if e[200] else None,
-                "ribbon": ribbon, "a800": bool(e[800] and close > e[800]),
+                "ribbon": ribbon, "rib6": bool(rib6), "a800": bool(e[800] and close > e[800]),
                 "val": C._f(float(df["Volume"].tail(20).mean() or 0) * close / 1e6, 1),
                 "nl_m": months(today, nl), "nh_d": (today - nh).days if nh is not None else None,
                 "r30_m": months(today, r30), "rmin": rmin, "date": today.strftime("%Y-%m-%d"),
@@ -287,6 +305,11 @@ def main():
     print(f"SHOT-H (MACD 1 ชม. ตัดขึ้นใน 3 แท่ง + กำลังขึ้น + RSI 1 ชม. 60-75): {len(hs)} ตัว:",
           ", ".join(f'{r["t"]}(RSI {r["hrsi"]}, {r["hmb"]} แท่ง, {r["ht"]})' for r in hs[:40]))
 
+    sd = [r["t"] for r in rows if (r.get("rsi") or 0) > 50 and r.get("rib6") and (r.get("macd") or 0) > 0 and (r.get("msig") or 0) > 0]
+    sh = [r["t"] for r in rows if (r.get("hrsi") or 0) > 47 and r.get("hrib6") and r.get("hmp") and r.get("hsp")]
+    print(f"ชอตเข้าซื้อรายวัน {len(sd)} ตัว: {', '.join(sd[:40])}")
+    print(f"ชอตเข้าซื้อ 1 ชม. {len(sh)} ตัว: {', '.join(sh[:40])}")
+    print(f"มี EMA800 รายชั่วโมง {sum(1 for r in rows if r.get('he800') is not None)} ตัว · ชอตควรออก (1 ชม.) {sum(1 for r in rows if r.get('hx'))} ตัว")
     bk = [r for r in rows if r.get("bk") is not None]
     print(f"BREAKOUT (ทะลุ High 20 วัน + วอลุ่ม 1.5x + สัปดาห์ขึ้น + ATR≥2.5% ภายใน 5 วัน): {len(bk)} ตัว:",
           ", ".join(f'{r["t"]}({r["bk"]} วันก่อน, ตั้งรับ {r["bkc"]})' for r in sorted(bk, key=lambda r: r["bk"])[:60]))
