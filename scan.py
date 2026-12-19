@@ -52,6 +52,10 @@ def pe_fields(rec, close):
     f = dict(rec.get("f") or {})
     if f.get("feq"):
         f["fpe"] = round(close / f.pop("feq"), 1)
+    f.pop("v", None)
+    dr = f.pop("dr", None)
+    if dr and close:
+        out["dy"] = round(dr / close * 100, 2)           # อัตราปันผลต่อปี (%) จากราคาล่าสุด
     if f:
         out["fd"] = f
     return out
@@ -318,6 +322,8 @@ def main():
     print(f"ชอตเข้าซื้อรายวัน {len(sd)} ตัว: {', '.join(sd[:40])}")
     print(f"ชอตเข้าซื้อ 1 ชม. {len(sh)} ตัว: {', '.join(sh[:40])}")
     print(f"มี EMA800 รายชั่วโมง {sum(1 for r in rows if r.get('he800') is not None)} ตัว · ชอตควรออก (1 ชม.) {sum(1 for r in rows if r.get('hx'))} ตัว")
+    print(f"ข้อมูลพื้นฐาน {sum(1 for r in rows if r.get('fd'))} ตัว · มีปันผล {sum(1 for r in rows if r.get('dy'))} ตัว · ปันผล ≥4%: "
+          + ", ".join(r["t"] for r in sorted(rows, key=lambda r: -(r.get("dy") or 0)) if (r.get("dy") or 0) >= 4)[:600])
     bk = [r for r in rows if r.get("bk") is not None]
     print(f"BREAKOUT (ทะลุ High 20 วัน + วอลุ่ม 1.5x + สัปดาห์ขึ้น + ATR≥2.5% ภายใน 5 วัน): {len(bk)} ตัว:",
           ", ".join(f'{r["t"]}({r["bk"]} วันก่อน, ตั้งรับ {r["bkc"]})' for r in sorted(bk, key=lambda r: r["bk"])[:60]))

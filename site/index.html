@@ -67,6 +67,8 @@
   .exitOk .hst,.hst.exitOk{background:#e8f5e9;color:#1b5e20}
   .hrow.exitN{border-color:#e57373}
   .hdel{border:0;background:none;color:#b71c1c;cursor:pointer;font-size:12px}
+  .chip.dvc{background:#fff3e0;color:#8a4b00}
+  .dvbox{margin-top:6px;font-size:12.5px;background:#fff8e1;border-radius:8px;padding:5px 8px;line-height:1.6}
   .chip.ltc{background:#f1f8e9;color:#33691e}
   .ltbox{margin-top:6px;font-size:12.5px;background:#f9fbe7;border-radius:8px;padding:5px 8px;line-height:1.6}
   .rrc,.chip.rrc{background:#e3f2fd;color:#0d47a1;border-radius:10px;padding:1px 6px}
@@ -191,6 +193,23 @@
       <div class="note">7 ข้อ: ① มีกำไรและ P/E ไม่เกินที่ตั้ง ② กำไรโต ≥10% ③ ยอดขายโต ≥5% ④ ROE ≥15% ⑤ หนี้ต่อทุน &lt;1 เท่า ⑥ กระแสเงินสดอิสระเป็นบวก ⑦ ถูกเมื่อเทียบการเติบโต (PEG &lt;1.5 หรือ P/E ปีหน้าต่ำกว่าปีนี้) · ข้อมูลฟรีจาก Yahoo อัปเดตสัปดาห์ละครั้ง การเติบโตเป็นของไตรมาสล่าสุดเทียบปีก่อน บางตัว (โดยเฉพาะหุ้นไทยและธนาคาร) ข้อมูลไม่ครบ · คะแนนช่วยคัดตัวไปศึกษาต่อ ยังต้องดูธุรกิจเองว่าจะโตต่อได้ไหม · เหมาะกับทยอยซื้อ (DCA) ไม่ใช่ดูจังหวะกราฟ</div>
     </div>
     <div class="shot">
+      <div class="shotH">💰 เงินปันผล
+        <button type="button" id="dvPreset">ชุดปันผลถือยาว</button></div>
+      <div class="row">
+        <label><input type="checkbox" id="dvOn"> ปันผลต่อปีอย่างน้อย</label>
+        <input type="number" id="dvMin" value="4" min="0" step="0.5" style="width:60px"> % ของราคา
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="dvPay"> จ่ายปันผลไม่เกิน</label>
+        <input type="number" id="dvPayMax" value="80" min="1" step="5" style="width:60px"> % ของกำไร (มีกำไรพอจ่ายต่อ)
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label><input type="checkbox" id="dvXd"> มีวันขึ้น XD ภายใน</label>
+        <input type="number" id="dvXdDays" value="60" min="1" step="5" style="width:60px"> วันข้างหน้า (ถือ 1–2 เดือนก็ได้ปันผลรอบนั้น)
+      </div>
+      <div class="note">ต้องถือหุ้นไว้ก่อนวัน XD จึงได้ปันผลรอบนั้น · ราคามักลดลงประมาณเท่าปันผลในวัน XD · ปันผลต่อปีคิดจากปันผล 12 เดือนล่าสุดหารราคาปัจจุบัน ปีหน้าอาจจ่ายไม่เท่าเดิม · ถ้าเห็นปันผลสูงผิดปกติ อาจเป็นปันผลพิเศษครั้งเดียว · ข้อมูลจาก Yahoo อัปเดตสัปดาห์ละครั้ง หุ้นไทยบางตัววัน XD อาจไม่ครบ ควรเช็กกับ set.or.th</div>
+    </div>
+    <div class="shot">
       <div class="shotH">🛡️ ทนบอนด์ยีลด์ / เฟดขึ้นดอกเบี้ย</div>
       <div class="row">
         <label><input type="checkbox" id="rrOn"> เฉพาะหุ้นที่ชนะดัชนีตลาดของตัวเองในช่วงบอนด์ยีลด์สหรัฐฯ 10 ปีพุ่งเกือบทุกครั้ง</label>
@@ -233,7 +252,7 @@
     <select id="mSort">
       <option value="rsima">เรียงตาม RSI-MA มาก→น้อย</option><option value="chg">%วันนี้ มาก→น้อย</option>
       <option value="streak">วันติด มาก→น้อย</option><option value="d800">ห่าง EMA800 มาก→น้อย</option>
-      <option value="val">มูลค่าซื้อขาย มาก→น้อย</option><option value="lt">คะแนนพื้นฐาน มาก→น้อย</option><option value="t">ชื่อหุ้น ก→ฮ</option>
+      <option value="val">มูลค่าซื้อขาย มาก→น้อย</option><option value="lt">คะแนนพื้นฐาน มาก→น้อย</option><option value="dy">ปันผล มาก→น้อย</option><option value="t">ชื่อหุ้น ก→ฮ</option>
     </select>
     <div id="cards"></div>
     <div class="tw"><table>
@@ -265,7 +284,7 @@
 const $ = id => document.getElementById(id);
 let DATA = null, BY = {}, rows = [], sortK = "rsima", sortD = -1;
 const DEF = ["th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"];
-const IDS = ["ltOn","ltMin","ltPe","edOn","edR","ehOn","ehR","rrOn","rrPeOn","rrPeMax","rrPeNA","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","peOn","peMax","peNA","slPct","drOnly","th","minv","a800","rib"];
+const IDS = ["dvOn","dvMin","dvPay","dvPayMax","dvXd","dvXdDays","ltOn","ltMin","ltPe","edOn","edR","ehOn","ehR","rrOn","rrPeOn","rrPeMax","rrPeNA","bkOn","bkDays","atrOn","atrMin","bkMaxOn","bkMax","peOn","peMax","peNA","slPct","drOnly","th","minv","a800","rib"];
 const fmt = (v, d = 2) => v == null ? "–" : Number(v).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const pc = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "dn"}">${v >= 0 ? "+" : ""}${fmt(v)}%</span>`;
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -328,6 +347,9 @@ function apply() {
     }
     if (o.atrOn && !(r.atr >= +o.atrMin)) return false;
     if (o.ltOn && ltScore(r).pts < +o.ltMin) return false;   // คะแนนพื้นฐานถือยาว
+    if (o.dvOn && !(r.dy >= +o.dvMin)) return false;          // ปันผลต่อปี
+    if (o.dvPay) { const po = (r.fd || {}).po; if (po == null || po <= 0 || po * 100 > +o.dvPayMax) return false; }
+    if (o.dvXd) { const d = xdIn(r); if (d == null || d > +o.dvXdDays) return false; }   // คะแนนพื้นฐานถือยาว
     if (o.edOn && !shotDOk(r, +o.edR)) return false;   // ชอตเข้าซื้อรายวัน
     if (o.ehOn && !shotHOk(r, +o.ehR)) return false;   // ชอตเข้าซื้อราย 1 ชม.
     if (o.rrOn && !r.rr) return false;      // ทนบอนด์ยีลด์
@@ -396,6 +418,23 @@ function bkBox(o) {
     `ราคาตั้งซื้อ (ปิดวันเบรก) <b>${fmt(o.bkc)}</b> · ${now}<br>` +
     `ถ้าซื้อที่ <b>${fmt(px)}</b>${dip > 0 ? " (ราคาตอนนี้)" : ""} → เป้า +10% <b>${fmt(px * 1.1)}</b> · ตัดขาดทุน −10% <b>${fmt(px * 0.9)}</b></div>`;
 }
+// ---------- เงินปันผล ----------
+const xdIn = r => {                       // อีกกี่วันถึงวัน XD (null = ไม่มี/ผ่านไปแล้ว)
+  const x = (r.fd || {}).xd; if (!x) return null;
+  const d = Math.ceil((new Date(x + "T00:00:00") - new Date(new Date().toDateString())) / 864e5);
+  return d >= 0 ? d : null;
+};
+const dvChip = o => {
+  if (!(o.dy > 0)) return "";
+  const po = (o.fd || {}).po, d = xdIn(o);
+  return `<span class="chip dvc" title="ถือ 1 ปี ≈ ${fmt(o.dy, 1)}% · 2 ปี ≈ ${fmt(o.dy * 2, 1)}% (ถ้าจ่ายเท่าเดิม)${po ? " · จ่าย " + fmt(po * 100, 0) + "% ของกำไร" : ""}">💰 ปันผล ${fmt(o.dy, 1)}%/ปี${po ? ` · จ่าย ${fmt(po * 100, 0)}% ของกำไร` : ""}</span>`
+    + (d != null ? `<span class="chip dvc">📅 XD ${o.fd.xd} (อีก ${d} วัน)</span>` : "");
+};
+const dvBox = o => !($("dvOn").checked || $("dvXd").checked || $("dvPay").checked) || !(o.dy > 0) ? "" :
+  `<div class="dvbox">💰 ปันผลประมาณ <b>${fmt(o.dy, 1)}%</b> ต่อปี → ถือ 1 ปี ≈ <b>${fmt(o.dy, 1)}%</b> · 2 ปี ≈ <b>${fmt(o.dy * 2, 1)}%</b> (ถ้าจ่ายเท่าเดิม)`
+  + ((o.fd || {}).dy5 ? ` · เฉลี่ย 5 ปี ${fmt(o.fd.dy5, 1)}%` : "")
+  + (xdIn(o) != null ? `<br>📅 ขึ้น XD ${o.fd.xd} อีก ${xdIn(o)} วัน — ต้องถือก่อนวันนี้จึงได้ปันผลรอบนี้` : "") + `</div>`;
+
 // ---------- คะแนนพื้นฐานถือยาว ----------
 function ltScore(r) {
   const f = r.fd || {}, peMax = +$("ltPe").value || 20, pct = v => v == null ? "–" : (v >= 0 ? "+" : "") + fmt(v * 100, 0) + "%";
@@ -452,7 +491,7 @@ function renderHold() {
         ${pl == null ? "" : `กำไร/ขาดทุน <b class="${pl >= 0 ? "up" : "dn"}">${pl >= 0 ? "+" : ""}${fmt(pl, 1)}%</b>`}
         <span class="mut">เพิ่มเมื่อ ${h.d}</span>
         <button type="button" class="hdel" data-hd="${t}">✕ เอาออก</button></div>
-      <div class="hst">${st.txt}</div>${r ? `<div class="chips">${shotChip(r)}</div>` : ""}</div>`;
+      <div class="hst">${st.txt}</div>${r && r.dy > 0 ? `<div class="hmeta">💰 ปันผล ${fmt(r.dy, 1)}%/ปี${h.p ? ` · คิดจากต้นทุน ${fmt(r.dy * r.c / h.p, 1)}%` : ""}${xdIn(r) != null ? ` · 📅 XD ${r.fd.xd} (อีก ${xdIn(r)} วัน)` : ""}</div>` : ""}${r ? `<div class="chips">${shotChip(r)}</div>` : ""}</div>`;
   }).join("") : `<div class="empty">ยังไม่มี — กด ☆ บนการ์ดหุ้นที่คุณถืออยู่</div>`;
 }
 const holdBtn = o => `<button type="button" class="hold${isHeld(o.t) ? " on" : ""}" data-h="${o.t}">${isHeld(o.t) ? "★ เล่นอยู่" : "☆ เล่นอยู่"}</button>`;
@@ -475,12 +514,12 @@ function render() {
     : `<tr><td colspan="12" class="empty">ไม่มีหุ้นเข้าเงื่อนไข</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b>${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${ltBox(o)}${bkBox(o)}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${ltBox(o)}${dvBox(o)}${bkBox(o)}${stopHtml(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
       <span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ติด ${o.streak} วัน</span>
       <span class="chip">EMA800 ${o.d800 == null ? "–" : (o.d800 >= 0 ? "+" : "") + fmt(o.d800, 0) + "%"}</span>
-      ${ltChip(o)}${shotChip(o)}${rrChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}
+      ${ltChip(o)}${dvChip(o)}${shotChip(o)}${rrChip(o)}${$("atrOn").checked || $("bkOn").checked ? atrChip(o) : ""}${peChip(o)}
       ${o.ribbon ? '<span class="chip">EMA เรียง</span>' : ""}
     </div></div>`).join("") : `<div class="empty">ไม่มีหุ้นเข้าเงื่อนไข</div>`;
 }
@@ -642,13 +681,13 @@ $("resetAll").onclick = () => {   // ล้างค่าที่จำไว�
   try { localStorage.removeItem("cloudSet"); } catch (e) {}
   document.querySelectorAll("#setBox input[type=checkbox]").forEach(x => x.checked = false);
   document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
-  const defs = {th: 0, minv: 0, slPct: 15, ltMin: 5, ltPe: 20, edR: 50, ehR: 47, bkDays: 5, atrMin: 2.5, bkMax: 8, rrPeMax: 15, peMax: 15};
+  const defs = {th: 0, minv: 0, slPct: 15, ltMin: 5, ltPe: 20, dvMin: 4, dvPayMax: 80, dvXdDays: 60, edR: 50, ehR: 47, bkDays: 5, atrMin: 2.5, bkMax: 8, rrPeMax: 15, peMax: 15};
   for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
   $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();
 };
 // ชุดที่ทดสอบแล้วดีสุด / ชุดสำรอง (ปิดเงื่อนไขอื่นทั้งหมด, ไม่แตะการเลือกตลาด)
 function presetBase() {
-  for (const id of ["a800","rib","drOnly","peOn","edOn","ehOn","rrOn","rrPeOn","bkOn","atrOn","bkMaxOn","ltOn"]) $(id).checked = false;
+  for (const id of ["a800","rib","drOnly","peOn","edOn","ehOn","rrOn","rrPeOn","bkOn","atrOn","bkMaxOn","ltOn","dvOn","dvPay","dvXd"]) $(id).checked = false;
   $("bkDays").value = 5; $("atrMin").value = 2.5; $("bkMax").value = 8; $("edR").value = 50; $("ehR").value = 47; $("minv").value = 10;
   CHART_TF = "D";
 }
@@ -663,6 +702,10 @@ function presetBackup() {   // RSI-MA > 70 + ATR ≥2.5% + ชอตรายว
   $("mSort").value = "rsima"; sortK = "rsima"; sortD = -1; apply();
 }
 $("presetBest").onclick = presetBest;
+$("dvPreset").onclick = () => {   // ปันผลถือยาว: ปันผล ≥4% + จ่ายไม่เกิน 80% ของกำไร
+  presetBase(); $("dvOn").checked = $("dvPay").checked = true; $("dvMin").value = 4; $("dvPayMax").value = 80; $("th").value = 0;
+  $("mSort").value = "dy"; sortK = "dy"; sortD = -1; apply();
+};
 $("ltPreset").onclick = () => {   // ถือยาว: คะแนนพื้นฐาน ≥5 จาก 7 · ไม่ใช้เงื่อนไขกราฟ
   presetBase(); $("ltOn").checked = true; $("ltMin").value = 5; $("ltPe").value = 20; $("th").value = 0;
   $("mSort").value = "lt"; sortK = "lt"; sortD = -1; apply();

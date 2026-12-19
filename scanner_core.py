@@ -619,7 +619,7 @@ def refresh_pe(tickers, max_new=1500, stale_days=7, budget_sec=420, workers=8):
 
     def stale(t):
         x = cache.get(t)
-        if not x or "f" not in x:                 # ยังไม่มีข้อมูลพื้นฐาน (เพิ่มเมื่อ ธ.ค. 2569) -> ดึงใหม่
+        if not x or (x.get("f") or {}).get("v") != 2:   # ยังไม่มีข้อมูลพื้นฐาน/ปันผลรุ่นล่าสุด -> ดึงใหม่
             return True
         try:
             return (today - date.fromisoformat(x["d"])).days >= stale_days
@@ -647,6 +647,17 @@ def refresh_pe(tickers, max_new=1500, stale_days=7, budget_sec=420, workers=8):
         fcf = num("freeCashflow")
         if fcf is not None:
             f["fcf"] = 1 if fcf > 0 else -1
+        f["dr"] = num("dividendRate") or num("trailingAnnualDividendRate")   # ปันผลต่อหุ้นต่อปี
+        f["po"] = num("payoutRatio")                                           # สัดส่วนจ่ายปันผลต่อกำไร
+        f["dy5"] = num("fiveYearAvgDividendYield")                             # ปันผลเฉลี่ย 5 ปี (%)
+        xd = num("exDividendDate")
+        if xd:
+            try:
+                from datetime import datetime, timezone
+                f["xd"] = datetime.fromtimestamp(xd, timezone.utc).strftime("%Y-%m-%d")
+            except Exception:
+                pass
+        f["v"] = 2
         fpe = num("forwardPE")
         if fpe and fpe > 0 and px:
             f["feq"] = round(px / fpe, 6)            # กำไรต่อหุ้นคาดการณ์ปีหน้า
