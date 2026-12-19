@@ -85,7 +85,7 @@ def main():
         both = sh & sd_h
         tr_b = np.r_[False, both[1:] & ~both[:-1]]
         sig["SDH"] = [(j + 1, o[j + 1], False) for j in np.nonzero(tr_b)[0] if j + 1 < n]
-        bk, bkd, bkh = [], [], []
+        bk, bkd, bkh, bkdh = [], [], [], []
         for d, cb in B3.k2_days(df):
             dn = pd.Timestamp(d).normalize()
             got = entries(np.datetime64(dn), cb, hd, day_list, o, l, c).get("L0")
@@ -96,7 +96,9 @@ def main():
                 bkd.append(got)
             if sh[got[0] - 1]:
                 bkh.append(got)
-        sig["BK"], sig["BK+SD"], sig["BK+SH"] = bk, bkd, bkh
+                if bool(sdd.get(dn, False)):
+                    bkdh.append(got)
+        sig["BK"], sig["BK+SD"], sig["BK+SH"], sig["BK+SD+SH"] = bk, bkd, bkh, bkdh
         for name, lst in sig.items():
             for ex in ("T10", "UX"):
                 busy = -1
