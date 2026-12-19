@@ -129,6 +129,8 @@
 <main>
   <details class="set" id="setBox"><summary>เงื่อนไข</summary>
   <div class="row" style="margin-bottom:10px">
+    <button type="button" id="presetBest" class="resetBtn" style="background:#2962ff;color:#fff;border-color:#2962ff">⭐ ชุดดีสุด: เบรกเอาต์ + ชอตรายวัน</button>
+    <button type="button" id="presetBackup" class="resetBtn">ชุดสำรอง: RSI-MA 70 + ATR + ชอตรายวัน</button>
     <button type="button" id="resetAll" class="resetBtn">↺ รีเซ็ตทั้งหมด (ล้างทุกเงื่อนไข)</button>
     <span class="note" style="margin:0">ติ๊กออกทุกช่อง · ไม่กรอง RSI-MA · ตลาดกลับเป็นค่าเริ่มต้น</span>
   </div>
@@ -146,7 +148,7 @@
     </div>
     <div class="shot">
       <div class="shotH">🚀 เบรกเอาต์ (ผลทดสอบย้อนหลังดีสุด)
-        <button type="button" id="bkPreset">เบรกเอาต์ + ATR (ผลทดสอบดีสุด)</button></div>
+        <button type="button" id="bkPreset">เบรกเอาต์ + ATR</button></div>
       <div class="row">
         <label><input type="checkbox" id="bkOn"> ปิดทะลุ High 20 วัน + วอลุ่ม &gt;1.5 เท่า + สัปดาห์ขาขึ้น ภายใน</label>
         <input type="number" id="bkDays" value="5" min="1" max="5" style="width:55px"> วันล่าสุด
@@ -278,6 +280,7 @@ async function load() {
   }
   for (const id of IDS) if (id in saved) { const el = $(id); if (el.type === "checkbox") el.checked = saved[id]; else el.value = saved[id]; }
   renderHold();
+  if (store.get("cfgVer") !== 2) { store.set("cfgVer", 2); presetBest(); return; }   // ตั้งค่าชุดดีสุดให้ครั้งแรกหลังอัปเดต
   apply();
 }
 
@@ -605,6 +608,24 @@ $("resetAll").onclick = () => {   // ล้างค่าที่จำไว�
   for (const [k, v] of Object.entries(defs)) if ($(k)) $(k).value = v;
   $("q").value = ""; CHART_TF = "D"; $("setBox").open = true; apply();
 };
+// ชุดที่ทดสอบแล้วดีสุด / ชุดสำรอง (ปิดเงื่อนไขอื่นทั้งหมด, ไม่แตะการเลือกตลาด)
+function presetBase() {
+  for (const id of ["a800","rib","drOnly","peOn","edOn","ehOn","rrOn","rrPeOn","bkOn","atrOn","bkMaxOn"]) $(id).checked = false;
+  $("bkDays").value = 5; $("atrMin").value = 2.5; $("bkMax").value = 8; $("edR").value = 50; $("ehR").value = 47; $("minv").value = 10;
+  CHART_TF = "D";
+}
+function presetBest() {     // เบรกเอาต์ (ทะลุ High 20 วัน + วอลุ่ม + สัปดาห์ขึ้น + ATR ≥2.5%) + ชอตรายวัน → ตั้งซื้อที่ราคาปิดวันเบรก
+  presetBase();
+  $("bkOn").checked = $("atrOn").checked = $("bkMaxOn").checked = $("edOn").checked = true; $("th").value = 0;
+  $("mSort").value = "val"; sortK = "val"; sortD = -1; apply();
+}
+function presetBackup() {   // RSI-MA > 70 + ATR ≥2.5% + ชอตรายวัน
+  presetBase();
+  $("atrOn").checked = $("edOn").checked = true; $("th").value = 70;
+  $("mSort").value = "rsima"; sortK = "rsima"; sortD = -1; apply();
+}
+$("presetBest").onclick = presetBest;
+$("presetBackup").onclick = presetBackup;
 $("bkPreset").onclick = () => {   // ชุดที่ผลทดสอบย้อนหลังดีสุด: เบรกเอาต์ 20 วัน + วอลุ่ม + สัปดาห์ขึ้น + ATR ≥2.5% — ปิดเงื่อนไขอื่น
   for (const id of ["a800","rib","drOnly","peOn","edOn","ehOn","rrOn","rrPeOn"]) $(id).checked = false;
   $("bkOn").checked = $("atrOn").checked = $("bkMaxOn").checked = true; $("bkDays").value = 5; $("atrMin").value = 2.5; $("bkMax").value = 8;
