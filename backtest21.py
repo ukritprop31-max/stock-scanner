@@ -45,7 +45,7 @@ def main():
         m, s = ind["macd"], ind["msig"]
         Y = pd.DataFrame({"M0": m > 0, "S0": s > 0, "MS0": (m > 0) & (s > 0), "MX": m > s,
                           "MS0X": (m > 0) & (s > 0) & (m > s), "NEG": (m < 0) & (s < 0),
-                          "BK": X["BK"], "ATR": X["ATR"], "R70": X["R70"]}).fillna(False).values
+                          "BK": X["BK"], "ATR": X["ATR"], "R70": X["R70"]}).fillna(False).to_numpy(dtype=bool, copy=True)
         Y[:260] = False
         pos = m > 0
         run = pos.groupby((~pos).cumsum()).cumsum().values
