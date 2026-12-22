@@ -118,7 +118,11 @@ def breakout_fields(df, ind, days=5):
         pc = c.shift(1)
         tr = pd.concat([df["High"] - df["Low"], (df["High"] - pc).abs(), (df["Low"] - pc).abs()], axis=1).max(axis=1)
         atr = tr.rolling(14).mean() / c * 100
-        out = {"atr": C._f(atr.iloc[-1])}
+        a14, a50 = tr.rolling(14).mean(), tr.rolling(50).mean()
+        e20 = C.ema(c, 20)
+        out = {"atr": C._f(atr.iloc[-1]),
+               "sqz": bool(a14.iloc[-1] < 0.8 * a50.iloc[-1]),                     # ATR บีบตัว (ATR14 < 0.8×ATR50)
+               "pb": bool(abs(c.iloc[-1] - e20.iloc[-1]) <= a14.iloc[-1])}         # ย่อใกล้ EMA20 ไม่เกิน 1 ATR
         wk = C.weekly(df)
         if df.index[-1].weekday() < 4:       # สัปดาห์นี้ยังไม่จบ -> ใช้สัปดาห์ที่ปิดแล้ว (ให้ตรงกับที่ทดสอบย้อนหลัง)
             wk = wk.iloc[:-1]
