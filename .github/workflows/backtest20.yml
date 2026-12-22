@@ -1,0 +1,23 @@
+name: Backtest รอบ 20 (เบรกแล้วรอ Signal 1 ชม. < 0)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [backtest20.py]
+
+permissions:
+  contents: read
+
+jobs:
+  backtest20:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python backtest20.py
