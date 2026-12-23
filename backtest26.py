@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 26b (โอกาสโดนตัด −15%): ชุด ⭐ (เบรกเอาต์ + ชอตรายวัน, ตั้งซื้อที่ราคาปิดวันเบรกภายใน 5 วัน) กับเป้า +5% เทียบชุด 🏆 (ข้อมูลรายวัน 10 ปี)
+Backtest รอบ 26c (โอกาสขึ้นถึง +15%): ชุด ⭐ (เบรกเอาต์ + ชอตรายวัน, ตั้งซื้อที่ราคาปิดวันเบรกภายใน 5 วัน) กับเป้า +5% เทียบชุด 🏆 (ข้อมูลรายวัน 10 ปี)
 วิธีขาย: +5%/−15%, +5%/−10%, +10%/−10% ภายใน 60 วัน (วันเดียวกันโดนทั้งคู่ = ขาดทุน) · ชนะ = แตะเป้าก่อน หรือครบ 60 วันแล้วปิดบวก
 ชุด: BKSD (⭐), BK (เบรกเอาต์อย่างเดียว), W80 (🏆 RSI-MA>70 + ชอตรายวัน + ATR 3–5%, ซื้อราคาเปิดวันถัดไป)
 บรรทัด "S|"
@@ -16,20 +16,20 @@ import backtest3 as B3
 from backtest import region, MARKETS
 from backtest19 import conds
 
-EXITS = {"+5/-15": (0.05, 0.15), "+5/-10": (0.05, 0.10), "+10/-10": (0.10, 0.10), "ANY-15": (9.99, 0.15)}
+EXITS = {"+15/-15": (0.15, 0.15), "+15/-10": (0.15, 0.10), "+15/none": (0.15, 0.999), "+10/none": (0.10, 0.999), "+5/none": (0.05, 0.999)}
 
 
 def trade(j, px, h, l, c, up, dn, first_limit):
     n = len(c)
     for k in range(j, min(n, j + 60)):
         if l[k] <= px * (1 - dn):
-            return -dn, False, True
+            return -dn, False, True, False, k - j
         if h[k] >= px * (1 + up) and not (first_limit and k == j):
-            return up, True, False
+            return up, True, False, True, k - j
     if j + 60 >= n:
         return None
     r = c[j + 59] / px - 1
-    return r, r > 0, False
+    return r, r > 0, False, False, 60
 
 
 def main():
@@ -84,14 +84,16 @@ def main():
                         per = "59-64" if d < pd.Timestamp("2022-01-01") else "65-69"
                         for g in ("ทั้งหมด", rg):
                             for p in ("รวม", per):
-                                a = acc.setdefault((name, ex, g, p), [0, 0, 0.0, 0, 0])
+                                a = acc.setdefault((name, ex, g, p), [0, 0, 0.0, 0, 0, 0, 0])
                                 a[0] += 1; a[1] += int(res[1]); a[2] += res[0]; a[3] += int(res[2])
                                 a[4] += int((not res[1]) and not res[2])
+                                if res[3]:
+                                    a[5] += 1; a[6] += res[4]
         except Exception as e:
             print("ข้าม", t, e)
-    for (name, ex, g, p), (k, w, s, st, to) in sorted(acc.items()):
+    for (name, ex, g, p), (k, w, s, st, to, ht, hd) in sorted(acc.items()):
         print("S|" + json.dumps({"set": name, "ex": ex, "reg": g, "per": p, "n": k, "win": round(w / k * 100, 1), "avg": round(s / k * 100, 2),
-                                 "stop": round(st / k * 100, 1), "tneg": round(to / k * 100, 1)}, ensure_ascii=False))
+                                 "stop": round(st / k * 100, 1), "tneg": round(to / k * 100, 1), "hit": round(ht / k * 100, 1), "days": round(hd / ht, 1) if ht else None}, ensure_ascii=False))
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
 
 
