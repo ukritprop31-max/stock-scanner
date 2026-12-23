@@ -130,6 +130,7 @@
   .setcard b{font-size:14px}
   .chip.sw{background:#e8eaf6;color:#283593;font-weight:600}
   .chip.sb{background:#fff8e1;color:#8a6100;font-weight:600}
+  .cty{font-size:12px;font-weight:500;color:#5d6475;background:#f0f3fa;border-radius:10px;padding:1px 7px;margin-left:4px;white-space:nowrap}
   .nopass{margin-top:6px;font-size:12.5px;color:var(--mut)}
 </style>
 </head>
@@ -280,11 +281,19 @@ function apply() {
   render();
 }
 
+// ประเทศของตลาดที่หุ้นจดทะเบียน (ดูจากชื่อย่อ Yahoo) · ไม่มีจุดต่อท้าย = ตลาดสหรัฐฯ
+const CTY = {BK: "🇹🇭 ไทย", HK: "🇭🇰 ฮ่องกง", SS: "🇨🇳 จีน", SZ: "🇨🇳 จีน", T: "🇯🇵 ญี่ปุ่น", SI: "🇸🇬 สิงคโปร์", TW: "🇹🇼 ไต้หวัน", TWO: "🇹🇼 ไต้หวัน",
+  PA: "🇫🇷 ฝรั่งเศส", AS: "🇳🇱 เนเธอร์แลนด์", MI: "🇮🇹 อิตาลี", DE: "🇩🇪 เยอรมนี", F: "🇩🇪 เยอรมนี", CO: "🇩🇰 เดนมาร์ก", VN: "🇻🇳 เวียดนาม",
+  L: "🇬🇧 อังกฤษ", SW: "🇨🇭 สวิส", MC: "🇪🇸 สเปน", ST: "🇸🇪 สวีเดน", HE: "🇫🇮 ฟินแลนด์", OL: "🇳🇴 นอร์เวย์", BR: "🇧🇪 เบลเยียม",
+  KS: "🇰🇷 เกาหลีใต้", KQ: "🇰🇷 เกาหลีใต้", AX: "🇦🇺 ออสเตรเลีย", TO: "🇨🇦 แคนาดา", NS: "🇮🇳 อินเดีย", BO: "🇮🇳 อินเดีย",
+  JK: "🇮🇩 อินโดนีเซีย", KL: "🇲🇾 มาเลเซีย", SA: "🇧🇷 บราซิล", MX: "🇲🇽 เม็กซิโก"};
+const ctyOf = t => { if (!t || t.startsWith("^")) return ""; const i = t.lastIndexOf("."); return i < 0 ? "🇺🇸 สหรัฐฯ" : (CTY[t.slice(i + 1)] || ""); };
+const ctyTag = t => ctyOf(t) ? `<span class="cty">${ctyOf(t)}</span>` : "";
 const allDr = r => [...(r.dr || []), ...(r.pair || []).flatMap(p => (BY[p] || {}).dr || [])];
 const nmOf = o => o.nm || (o.pair || []).map(p => (BY[p] || {}).nm).find(Boolean) || "";
 const side = t => t.endsWith(".HK") ? "H" : "A";
 const pairHtml = o => (o.pair || []).map(p => { const r = BY[p] || {};
-  return `<div class="pair" data-t="${p}">⇄ คู่${side(p) === "H" ? "ฮ่องกง (H)" : "จีน (A)"} <b>${p}</b> · ${fmt(r.c)} ${pc(r.chg)} · RSI-MA <b>${fmt(r.rsima)}</b></div>`; }).join("");
+  return `<div class="pair" data-t="${p}">⇄ คู่${side(p) === "H" ? "ฮ่องกง (H)" : "จีน (A)"} <b>${p}</b>${ctyTag(p)} · ${fmt(r.c)} ${pc(r.chg)} · RSI-MA <b>${fmt(r.rsima)}</b></div>`; }).join("");
 function drBox(o) {
   const groups = [];
   if (o.dr) groups.push(["", o.dr]);
@@ -352,7 +361,7 @@ function renderHold() {
     const r = BY[t], h = HOLD[t], st = exitState(r);
     const pl = r && h.p ? (r.c / h.p - 1) * 100 : null;
     return `<div class="hrow ${st.cls}" data-t="${t}">
-      <div class="top"><b>${t}</b><span class="px">${r ? fmt(r.c) + " " + pc(r.chg) : ""}</span></div>
+      <div class="top"><b>${t}</b>${ctyTag(t)}<span class="px">${r ? fmt(r.c) + " " + pc(r.chg) : ""}</span></div>
       <div class="hmeta">ต้นทุน <input type="number" class="hcost" data-hc="${t}" value="${h.p ?? ""}" step="any" style="width:90px">
         ${pl == null ? "" : `กำไร/ขาดทุน <b class="${pl >= 0 ? "up" : "dn"}">${pl >= 0 ? "+" : ""}${fmt(pl, 1)}%</b>`}
         <span class="mut">เพิ่มเมื่อ ${h.d}</span>
@@ -372,11 +381,11 @@ function render() {
     return (x > y ? 1 : x < y ? -1 : 0) * sortD;
   }).slice(0, 300);
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
-    <td>${holdBtn(o)} <b>${o.t}</b> ${setChips(o)}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
+    <td>${holdBtn(o)} <b>${o.t}</b>${ctyTag(o.t)} ${setChips(o)}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${fmt(o.atr, 1)}</td><td>${pc(o.d800)}</td><td>${fmt(o.val, 1)}</td><td style="text-align:left">${targetTxt(o)}</td></tr>`).join("")
     : `<tr><td colspan="9" class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
-    <div class="top"><b>${o.t}</b>${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
+    <div class="top"><b>${o.t}</b>${ctyTag(o.t)}${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
     ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${w5Box(o)}${bkBox(o)}${whyNot(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
       ${setChips(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
@@ -418,7 +427,7 @@ const line = (time, arr) => time.map((t, i) => arr[i] == null ? {time: t} : {tim
 async function openChart(t) {
   const r = DATA.rows.find(x => x.t === t);
   const wasOpen = $("chartWrap").classList.contains("on");
-  $("chartWrap").classList.add("on"); $("chT").textContent = t + (r && nmOf(r) ? " · " + nmOf(r) : "");
+  $("chartWrap").classList.add("on"); $("chT").textContent = t + (ctyOf(t) ? " " + ctyOf(t) : "") + (r && nmOf(r) ? " · " + nmOf(r) : "");
   if (!wasOpen) history.pushState({chart: t}, "");
   $("chPair").innerHTML = (r && r.pair || []).map(p => { const x = BY[p] || {};
     return `<button data-p="${p}">⇄ ดูคู่ ${p} (RSI-MA ${fmt(x.rsima)}${x.dr ? " · " + x.dr[0] + (x.dr.length > 1 ? "…" : "") : ""})</button>`; }).join("")
