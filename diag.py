@@ -1,17 +1,13 @@
-# -*- coding: utf-8 -*-
-"""ตรวจว่าชุดในเว็บเหลือกี่ตัว (อ่าน scan.json ที่เผยแพร่จริง)"""
-import json
-import urllib.request
-
-d = json.load(urllib.request.urlopen("https://ukritprop31-max.github.io/stock-scanner/data/scan.json"))
-rows = d["rows"]
-print("updated", d.get("updated"))
-sd = lambda r: (r.get("rsi") or 0) > 50 and r.get("rib6") and (r.get("macd") or 0) > 0 and (r.get("msig") or 0) > 0
-for th in (60, 65, 70):
-    x = [r for r in rows if (r.get("rsima") or 0) > th and sd(r) and r.get("atr") and 3 <= r["atr"] <= 5]
-    print(f"RSIMA>{th}+SD+ATR3-5: {len(x)}", [(r["t"], ",".join(r.get("m", []))) for r in x][:30])
-x = [r for r in rows if (r.get("rsima") or 0) > 70 and r.get("sqz")]
-print("RSIMA>70+SQZ:", [(r["t"], ",".join(r.get("m", []))) for r in x])
-x = [r for r in rows if r.get("bk") is not None and sd(r)]
-print("BK+SD:", [(r["t"], r["bk"], ",".join(r.get("m", []))) for r in x])
-print("rsima>70 count:", sum(1 for r in rows if (r.get("rsima") or 0) > 70), "of", len(rows))
+# ตรวจหน้าเว็บที่เผยแพร่แล้ว: เป็นเวอร์ชัน 2 ชุด และนับหุ้นที่ผ่านแต่ละชุด (ตลาดเริ่มต้น, มูลค่า ≥10 ล้าน)
+import requests
+B = "https://ukritprop31-max.github.io/stock-scanner/"
+html = requests.get(B, timeout=30).text
+print("DIAG|page_2sets", "passW" in html and "data-m=\"all\"" in html, "| old_controls_gone", "w80Preset" not in html and "ltOn" not in html)
+d = requests.get(B + "data/scan.json", timeout=60).json()
+DEF = {"th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"}
+shot = lambda r: (r.get("rsi") or 0) > 50 and r.get("rib6") and (r.get("macd") or 0) > 0 and (r.get("msig") or 0) > 0
+atr = lambda r: r.get("atr") or 0
+W = lambda r: (r.get("rsima") or 0) > 70 and shot(r) and 3 <= atr(r) <= 5
+Bk = lambda r: r.get("bk") is not None and r["bk"] < 5 and (r.get("bkc") or 0) > 0 and atr(r) >= 2.5 and shot(r) and not (r.get("c") and (1 - r["c"] / r["bkc"]) * 100 > 8)
+rs = [r for r in d["rows"] if set(r["m"]) & DEF and (r.get("val") or 0) >= 10]
+print("DIAG|updated", d["updated"], "| W:", [r["t"] for r in rs if W(r)], "| B:", [r["t"] for r in rs if Bk(r)])
