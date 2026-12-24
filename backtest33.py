@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 33: 4 ชุดในเว็บ — เข้าแบบปกติ vs รอย่อ −5% (ตั้งซื้อค้างไว้ 5 หรือ 10 วันทำการ)
+Backtest รอบ 33b (🏆 เป้า +10% รอย่อ 10%): 4 ชุดในเว็บ — เข้าแบบปกติ vs รอย่อ −5% (ตั้งซื้อค้างไว้ 5 หรือ 10 วันทำการ)
 W (🏆) RSI-MA>70 + ชอตรายวัน + ATR 3–5% · ปกติ = เปิดวันถัดไป · +5%/−15%
 Q (💥) เบรกเอาต์ + ATR บีบใน 10 วันก่อน + New High 52 สัปดาห์ · ปกติ = ตั้งซื้อปิดวันเบรก · +10%/−15%
 S (🔥) RSI-MA>60 + ATR 3–5% + ATR บีบ · ปกติ = เปิดวันถัดไป · +10%/−10%
@@ -19,8 +19,8 @@ import backtest3 as B3
 from backtest import region, MARKETS
 from backtest19 import conds
 
-EX = {"W": (0.05, 0.15), "Q": (0.10, 0.15), "S": (0.10, 0.10), "B": (0.10, 0.10)}
-ENT = {"ปกติ": None, "ย่อ−5% ใน5วัน": (0.05, 5), "ย่อ−5% ใน10วัน": (0.05, 10), "ย่อ−3% ใน5วัน": (0.03, 5)}
+EX = {"W10/10": (0.10, 0.10), "W10/15": (0.10, 0.15), "W5/15": (0.05, 0.15)}
+ENT = {"ปกติ": None, "ย่อ−5% ใน10วัน": (0.05, 10), "ย่อ−10% ใน10วัน": (0.10, 10), "ย่อ−10% ใน20วัน": (0.10, 20)}
 
 
 def trade(j, px, o, h, l, c, up, dn, limit_day):
@@ -70,17 +70,14 @@ def main():
             sig = []   # (ชุด, วันสัญญาณ, ราคาอ้างอิง, ปกติเป็นตั้งซื้อ?)
             for i in range(260, n - 1):
                 if rsima[i] > 70 and sd[i] and 3 <= ap[i] <= 5:
-                    sig.append(("W", i, c[i], False))
-                if rsima[i] > 60 and 3 <= ap[i] <= 5 and sqz[i]:
-                    sig.append(("S", i, c[i], False))
+                    for nm in EX:
+                        sig.append((nm, i, c[i], False))
+
             for d, cb in B3.k2_days(df):
                 i = df.index.get_loc(d)
                 if i < 260:
                     continue
-                if sd[i]:
-                    sig.append(("B", i, cb, True))
-                if sqz[max(0, i - 10):i].any() and h[i] >= hi250[i]:
-                    sig.append(("Q", i, cb, True))
+                pass
             rg = region(t)
             busy = {}
             for name, i, ref, lim0 in sig:
