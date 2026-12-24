@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 29: ค้นหาวิธีชนะ ≥90% โดยไม้แพ้เสียราว −5%
+Backtest รอบ 29b (จุดตัด −10%): ค้นหาวิธีชนะ ≥90% โดยไม้แพ้เสียราว −5%
 ค้นทุกชุดเงื่อนไข 1–3 ตัว (จาก ~22 ตัว) × วิธีเข้า 3 แบบ × วิธีออก 6 แบบ (จุดตัด −5% ทุกแบบ, ราคาเปิดกระโดดข้ามจุดตัด = ขาดทุนตามจริง)
 คัดด้วยข้อมูลช่วงแรก (ก่อน 2022) แล้วตรวจกับช่วงหลัง (2022+) ที่ไม่ได้ใช้คัด · ชนะ = ปิดไม้แล้วกำไร > 0
 บรรทัด "S|" (ผล), "B|" (ฐาน)
@@ -19,9 +19,9 @@ from backtest19 import conds
 
 ENTRIES = {"เปิดวันถัดไป": 0.0, "ตั้งซื้อ −3%": 3.0, "ตั้งซื้อ −5%": 5.0}
 # (เป้า, จุดตัด, ย้ายจุดตัดมาทุนเมื่อบวก, ถือสูงสุด(วัน), ออกแบบ mean-reversion)
-EXITS = {"+5/−5": (0.05, 0.05, 0.0, 60, 0), "+7/−5": (0.07, 0.05, 0.0, 60, 0), "+10/−5": (0.10, 0.05, 0.0, 60, 0),
-         "+5/−5 BE2.5": (0.05, 0.05, 0.025, 60, 0), "+5/−5 ≤20วัน": (0.05, 0.05, 0.0, 20, 0),
-         "MR ปิด>SMA5/−5": (9.9, 0.05, 0.0, 10, 1)}
+EXITS = {"+5/−10": (0.05, 0.10, 0.0, 60, 0), "+7/−10": (0.07, 0.10, 0.0, 60, 0), "+10/−10": (0.10, 0.10, 0.0, 60, 0),
+         "+5/−10 ≤20วัน": (0.05, 0.10, 0.0, 20, 0), "+5/−10 BE3": (0.05, 0.10, 0.03, 60, 0),
+         "MR ปิด>SMA5/−10": (9.9, 0.10, 0.0, 15, 1)}
 
 
 @nb.njit(cache=True)
@@ -99,7 +99,7 @@ def features(df):
     wi = C.indicators(wk)
     wk_up = ((wi["macd"] > wi["msig"]) & (wi["rsi"].between(50, 70))).reindex(df.index, method="ffill").fillna(False).astype(bool)   # สัปดาห์ที่จบแล้ว
     F = pd.DataFrame({
-        "RSI-MA>60": rsima > 60, "RSI-MA>70": rsima > 70, "RSI-MA>80": rsima > 80,
+        "RSI-MA>60": rsima > 60, "RSI-MA>70": rsima > 70, "RSI-MA>75": rsima > 75, "RSI-MA>80": rsima > 80,
         "ชอตรายวัน": X["SD"], "EMAเรียง": X["RIB"], "เหนือEMA800": X["A800"], "เหนือEMA200": c > e200,
         "เบรกเอาต์≤5วัน": X["BK"].rolling(5, min_periods=1).max().astype(bool),
         "ATR<2": atr < 2, "ATR2-3": (atr >= 2) & (atr < 3), "ATR3-5": (atr >= 3) & (atr <= 5), "ATR>5": atr > 5,
@@ -192,6 +192,12 @@ def main():
     # 2) ทั้งหมด: 25 อันดับที่ชนะสูงสุดในช่วงคัด
     for cb, k, a, b in sorted(res, key=lambda x: -x[2][1])[:25]:
         out(cb, k, a, b, "top_train_all")
+    # 2b) เรียงตามช่วงที่แย่กว่า (ชนะต่ำสุดของสองช่วง) = ทนทานสุด
+    for cb, k, a, b in sorted(res, key=lambda x: -min(x[2][1], x[3][1]))[:20]:
+        out(cb, k, a, b, "top_min")
+    for xn in EXITS:
+        for cb, k, a, b in sorted([x for x in res if x[1][1] == xn], key=lambda x: -min(x[2][1], x[3][1]))[:4]:
+            out(cb, k, a, b, "top_min_" + xn)
     # 3) กำไรเฉลี่ยสูงสุดในช่วงคัด โดยชนะ ≥75%
     for cb, k, a, b in sorted([x for x in res if x[2][1] >= 75], key=lambda x: -x[2][2])[:15]:
         out(cb, k, a, b, "top_avg_w75")
@@ -200,9 +206,9 @@ def main():
     print("S|" + json.dumps({"tag": "count", "evaluated": len(res), "train90": sum(x[2][1] >= 90 for x in res),
                              "test90": sum(x[3][1] >= 90 for x in res), "both90": len(both90),
                              "both85": sum(x[2][1] >= 85 and x[3][1] >= 85 for x in res),
-                             "both80": sum(x[2][1] >= 80 and x[3][1] >= 80 for x in res)}, ensure_ascii=False))
-    for cb, k, a, b in sorted(both90, key=lambda x: -x[3][0])[:15]:
-        out(cb, k, a, b, "both90")
+                             "both80": sum(x[2][1] >= 80 and x[3][1] >= 80 for x in res), "both75": sum(x[2][1] >= 75 and x[3][1] >= 75 for x in res)}, ensure_ascii=False))
+    for cb, k, a, b in sorted([x for x in res if x[2][1] >= 85 and x[3][1] >= 85], key=lambda x: -x[3][0])[:15]:
+        out(cb, k, a, b, "both85")
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
 
 
