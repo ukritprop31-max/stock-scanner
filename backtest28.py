@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 28: ชุด 🏆 ชนะบ่อย — ซื้อทีเดียว vs แบ่งซื้อ 2 ไม้ (ครึ่งแรกราคาเปิดวันถัดไป, ครึ่งหลังตั้งซื้อที่ −dip% จากราคาแรก)
+Backtest รอบ 28b (ไม้ 2 ที่ −15%): ชุด 🏆 ชนะบ่อย — ซื้อทีเดียว vs แบ่งซื้อ 2 ไม้ (ครึ่งแรกราคาเปิดวันถัดไป, ครึ่งหลังตั้งซื้อที่ −dip% จากราคาแรก)
 ทุนเท่ากัน (2 ส่วน) · ผลตอบแทนคิดจากทุนทั้งหมด (ส่วนที่ไม่ได้ซื้อ = เงินสด 0%) · ภายใน 60 วัน
 FULL   : ซื้อทั้งหมดที่ราคาแรก ขาย +5% ตัด −15%
 HALF   : ซื้อครึ่งเดียว ไม่ซื้อเพิ่ม (+5%/−15%)
@@ -62,7 +62,7 @@ def sim(j, px, dip, o, h, l, c, mode):
                 p2 = min(o[k], lim) if k > j else lim
                 filled = True
                 avg = (px + p2) / 2
-                stop = px * (1 - DN) if mode == "AVG_S1" else avg * (1 - DN)
+                stop = px * (1 - DN) if mode == "AVG_S1" else px * 0.75 if mode == "AVG_S3" else avg * (1 - DN)
                 if l[k] <= stop:
                     return ((stop / px - 1) + (stop / p2 - 1)) / 2, k - j + 1, True, True
                 continue
@@ -82,8 +82,8 @@ def sim(j, px, dip, o, h, l, c, mode):
     return (last / px - 1) / 2, 60, False, False
 
 
-MODES = ["FULL", "HALF", "AVG_S1", "AVG_S2", "SEP"]
-DIPS = [0.10, 0.05]
+MODES = ["FULL", "HALF", "AVG_S2", "AVG_S3", "SEP"]
+DIPS = [0.15, 0.10]
 
 
 def main():
