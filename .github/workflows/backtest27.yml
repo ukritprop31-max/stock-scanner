@@ -1,4 +1,4 @@
-name: Backtest รอบ 27 (ชนะบ่อย: วิ่งก่อนหรือย่อก่อน)
+name: "Backtest รอบ 27 (ชนะบ่อย วิ่งก่อนหรือย่อก่อน)"
 
 on:
   workflow_dispatch: {}
