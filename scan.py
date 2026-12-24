@@ -130,13 +130,17 @@ def breakout_fields(df, ind, days=5):
         w_up = ((wi["macd"] > wi["msig"]) & wi["rsi"].between(50, 70)).reindex(df.index, method="ffill").fillna(False)
         brk = (c > df["High"].shift(1).rolling(20).max()) & (v > 1.5 * v.rolling(20).mean())
         sig = (brk & w_up & (atr >= 2.5) & ind["ema200"].notna()).fillna(False).values
+        sqz_s = (a14 < 0.8 * a50).fillna(False).values
+        hi250 = df["High"].rolling(250).max().values
         for k in range(min(days, len(sig))):
             i = len(sig) - 1 - k
             if sig[i]:
                 bkc = float(c.iloc[i])
                 after = df["Low"].iloc[i + 1:]
                 out.update({"bk": k, "bkc": C._f(bkc, 4), "bkt": bool(len(after) and after.min() <= bkc),
-                            "bkv": C._f(float(v.iloc[i] / v.iloc[i - 20:i].mean()), 1)})
+                            "bkv": C._f(float(v.iloc[i] / v.iloc[i - 20:i].mean()), 1),
+                            "bksq": bool(sqz_s[max(0, i - 10):i].any()),                 # ATR บีบใน 10 วันก่อนวันเบรก
+                            "bknh": bool(df["High"].iloc[i] >= hi250[i])})              # วันเบรกทำ New High 52 สัปดาห์
                 break
         return out
     except Exception:
