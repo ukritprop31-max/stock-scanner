@@ -37,6 +37,10 @@ MINT MTC OR OSP PTT PTTEP PTTGC RATCH SCB SCC SCGP TISCO TLI TOP TRUE TTB WHA IT
 THEME_LIST = """CEG VST GEV TLN SMR NVDA AVGO TSM ASML MRVL MSFT AMZN GOOGL IBM LLY NVO ISRG
 CRWD PANW ZS TSLA SYM MP IONQ QNT RGTI QBTS QUBT RKLB ASTS""".split()
 
+# หุ้นเข้าตลาดใหม่ (IPO 2567–2569) — ประวัติยังไม่ถึง EMA800 ใช้ชุด 🆕 หุ้นใหม่
+IPO_LIST = """ANT SPCX CBRS QNT CRWV MDLN VG FIG CRCL KLAR CHYM ETOR SAIL MNTN FIGR GEMI VOYG FRMI FPS
+LINE VIK SARO RDDT ALAB TEM RBRK SERV LOAR OS NIQ NBIS OKLO""".split()
+
 
 def _wiki_tables(page):
     url = f"https://en.wikipedia.org/wiki/{page}"
@@ -409,6 +413,7 @@ UNIVERSES = {
     "th_index": ("ดัชนีตลาดหุ้นไทย (SET, SET50, SET100, SETHD, sSET, mai)", _th_index),
     "set100":   ("SET100 (หุ้นไทย 100 ตัว)", _set100),
     "theme":    ("หุ้นตามธีมที่คุยกัน (~30)", lambda: THEME_LIST),
+    "ipo":      ("หุ้นเข้าตลาดใหม่ IPO 2567–2569 (Anthropic, SpaceX, Cerebras …)", lambda: IPO_LIST),
     "thai":     ("หุ้นไทยตัวใหญ่ (~50 ชุดเดิม)", lambda: [s + ".BK" for s in THAI_LARGE]),
     "nasdaq100": ("Nasdaq-100 (สหรัฐฯ)", _nasdaq100),
     "sp500":    ("S&P 500 (สหรัฐฯ)", _sp500),

@@ -221,12 +221,12 @@ def main():
     dr_map = {x["y"]: x for x in C.load_dr()}     # หุ้นแม่ -> รายชื่อ DR ในไทย
     rows = []
     for t, df in data.items():
-        if len(df) < 60:
+        if len(df) < 20:                 # หุ้นเข้าตลาดใหม่ก็แสดงได้ (ดูกราฟ/ค้นหา) แม้ RSI-MA ยังคำนวณไม่ได้
             continue
         try:
             ind = C.indicators(df)
             rsima = C._f(ind["rsima"].iloc[-1])
-            if rsima is None:
+            if rsima is None and len(df) >= 60:
                 continue
             close = float(df["Close"].iloc[-1])
             prev = float(df["Close"].iloc[-2])
@@ -253,7 +253,7 @@ def main():
                     cur = float(v)
                     rmin.append([(today - dt).days, round(cur, 2)])
             safe = "".join(ch if ch.isalnum() or ch in "-_." else "_" for ch in t)
-            has_chart = rsima >= CHART_MIN_RSIMA or any(m in always_chart for m in markets[t])
+            has_chart = (rsima or 0) >= CHART_MIN_RSIMA or len(df) < 800 or any(m in always_chart for m in markets[t])
             rows.append({
                 "t": t, "m": markets[t], "c": C._f(close, 4), "chg": C._f((close / prev - 1) * 100),
                 "rsi": C._f(ind["rsi"].iloc[-1]), "rsima": rsima, "streak": streak, "e12": e[12],
@@ -269,6 +269,9 @@ def main():
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
                 "d200": C._f((close / e[200] - 1) * 100) if e[200] else None,
                 "ribbon": ribbon, "rib6": bool(rib6), "a800": bool(e[800] and close > e[800]),
+                "nb": len(df),                                                   # จำนวนวันที่มีข้อมูล (หุ้นใหม่ < 800)
+                "r3": bool(len(df) >= 50 and e[12] and e[26] and e[50] and e[12] > e[26] > e[50]),   # EMA 12>26>50
+                **({"ip0": C._f(float(df["Close"].iloc[0]), 4)} if len(df) < 1200 else {}),   # ราคาปิดวันแรกที่มีข้อมูล ≈ ราคาเข้าตลาด
                 "val": C._f(float(df["Volume"].tail(20).mean() or 0) * close / 1e6, 1),
                 "nl_m": months(today, nl), "nh_d": (today - nh).days if nh is not None else None,
                 "r30_m": months(today, r30), "rmin": rmin, "date": today.strftime("%Y-%m-%d"),
