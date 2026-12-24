@@ -2,7 +2,7 @@
 import requests
 B = "https://ukritprop31-max.github.io/stock-scanner/"
 html = requests.get(B, timeout=30).text
-print("DIAG|page_3sets", "passS" in html and 'data-m="s"' in html)
+print("DIAG|page_ranked", "winScore" in html and "① 🏆" in html)
 d = requests.get(B + "data/scan.json", timeout=60).json()
 DEF = {"th_index", "set100", "theme", "thai_dr", "csi300", "nasdaq100", "sp500"}
 shot = lambda r: (r.get("rsi") or 0) > 50 and r.get("rib6") and (r.get("macd") or 0) > 0 and (r.get("msig") or 0) > 0
