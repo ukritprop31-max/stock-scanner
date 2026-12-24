@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="สแกนหุ้น">
-<title>สแกนหุ้น 2 ชุด</title>
+<title>สแกนหุ้น 3 ชุด</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
@@ -129,6 +129,8 @@
   .setcard{border:1px solid #e0e3eb;border-radius:10px;padding:8px 10px;margin-top:8px;background:#fff;font-size:13px;line-height:1.55}
   .setcard b{font-size:14px}
   .chip.sw{background:#e8eaf6;color:#283593;font-weight:600}
+  .chip.ss{background:#fbe9e7;color:#bf360c;font-weight:600}
+  .sqbox{margin-top:6px;font-size:12.5px;background:#fbe9e7;border-radius:8px;padding:5px 8px}
   .chip.sb{background:#fff8e1;color:#8a6100;font-weight:600}
   .cty{font-size:12px;font-weight:500;color:#5d6475;background:#f0f3fa;border-radius:10px;padding:1px 7px;margin-left:4px;white-space:nowrap}
   .nopass{margin-top:6px;font-size:12.5px;color:var(--mut)}
@@ -136,23 +138,27 @@
 </head>
 <body>
 <header>
-  <h1>สแกนหุ้น · 🏆 ชนะบ่อย + ⭐ เบรกเอาต์</h1>
+  <h1>สแกนหุ้น · 🏆 ชนะบ่อย · ⭐ เบรกเอาต์ · 🔥 บีบตัว</h1>
   <div class="sub" id="upd">กำลังโหลดข้อมูล…</div>
   <div class="regs" id="reg"></div>
 </header>
 <main>
   <div class="card">
     <div class="modes" id="modes">
-      <button type="button" data-m="all">ทั้ง 2 ชุด</button>
+      <button type="button" data-m="all">ทุกชุด</button>
       <button type="button" data-m="w">🏆 ชนะบ่อย</button>
       <button type="button" data-m="b">⭐ เบรกเอาต์</button>
+      <button type="button" data-m="s">🔥 บีบตัว</button>
     </div>
     <div class="setcard"><b>🏆 ชนะบ่อย</b> — RSI-MA &gt; 70 + ชอตรายวัน + ATR 3–5%<br>
       ซื้อราคาตลาด · ขายที่ <b>+5%</b> · ตัดขาดทุน <b>−15%</b> · ถือไม่เกินราว 60 วัน<br>
       <span class="mut">ทดสอบ 10 ปี หุ้นสหรัฐฯ: ชนะ 83.6% · เฉลี่ย +1.9%/ไม้ · ถึงเป้าเฉลี่ยราว 11 วัน · โดนตัด −15% ราว 1 ใน 7 ไม้ ห้ามขยับจุดตัดหนี</span></div>
     <div class="setcard"><b>⭐ เบรกเอาต์</b> — ปิดทะลุ High 20 วัน + วอลุ่ม &gt;1.5 เท่า + สัปดาห์ขาขึ้น (ภายใน 5 วัน) + ATR ≥ 2.5% + ชอตรายวัน + ราคาย่อจากราคาตั้งซื้อไม่เกิน 8%<br>
       ตั้งซื้อที่ <b>ราคาปิดวันเบรก</b> · เป้า <b>+10%</b> · ตัดขาดทุน <b>−10%</b> (หรือใช้ +5% / −15% ก็ได้ ชนะราว 80%)<br>
-      <span class="mut">ทดสอบ 10 ปี หุ้นสหรัฐฯ: เป้า +10% ชนะราว 63–66% · เฉลี่ย +3.6%/ไม้</span></div>
+      <span class="mut">ทดสอบ 10 ปี หุ้นสหรัฐฯ: เป้า +10% ชนะราว 60–66% · เฉลี่ย +2–3.6%/ไม้</span></div>
+    <div class="setcard"><b>🔥 บีบตัว</b> — RSI-MA &gt; 60 + ATR 3–5% + ATR บีบ (ATR 14 วันต่ำกว่า 0.8 เท่าของ ATR 50 วัน = ช่วงนี้แกว่งแคบลง สะสมแรง)<br>
+      ซื้อราคาตลาด (ราคาเปิดวันถัดไป) · เป้า <b>+10%</b> · ตัดขาดทุน <b>−10%</b> · ถือไม่เกินราว 60 วัน<br>
+      <span class="mut">ค้นหาแล้วทดสอบซ้ำกับข้อมูลที่ไม่ได้ใช้คัด (หุ้นสหรัฐฯ): ชนะ 70% (ปี 59–64) และ 74% (ปี 65–69) · เฉลี่ย +4–5%/ไม้ · ดีสุดที่เจอสำหรับเป้า +10% · ราคาเปิดกระโดดข้ามจุดตัดอาจเสียเกิน 10%</span></div>
     <div class="note">ชอตรายวัน = RSI &gt; 50 + EMA 12&gt;26&gt;50&gt;100&gt;200&gt;800 เรียงสวย + MACD และ Signal &gt; 0 · สัปดาห์ขาขึ้น = MACD(W) เหนือ Signal และ RSI(W) 50–70 · หุ้นไทยควรเล่นช่วงที่ SET อยู่เหนือ EMA200 · วันที่ไม่มีหุ้นผ่าน = รอ ไม่ต้องฝืนเข้า</div>
   </div>
 
@@ -194,7 +200,7 @@
       </tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
-    <div class="note">แตะที่หุ้นเพื่อดูกราฟ · ช่องค้นหาจะแสดงหุ้นตัวนั้นแม้ไม่ผ่านชุดไหน</div>
+    <div class="note">แตะที่หุ้นเพื่อดูกราฟ · ช่องค้นหาจะแสดงหุ้นตัวนั้นแม้ไม่ผ่านชุดไหน · หุ้นที่ผ่านหลายชุดขึ้นก่อน</div>
   </div>
 </main>
 
@@ -221,6 +227,7 @@ const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){re
 // ---------- 2 ชุดมาตรฐาน (ค่าคงที่ตามผลทดสอบ) ----------
 const shotD = r => r.rsi > 50 && r.rib6 && r.macd > 0 && r.msig > 0;                       // ชอตรายวัน
 const passW = r => r.rsima > 70 && shotD(r) && r.atr >= 3 && r.atr <= 5;                   // 🏆 ชนะบ่อย
+const passS = r => r.rsima > 60 && r.atr >= 3 && r.atr <= 5 && !!r.sqz;                   // 🔥 บีบตัว
 const passB = r => r.bk != null && r.bk < 5 && r.bkc > 0 && r.atr >= 2.5 && shotD(r)        // ⭐ เบรกเอาต์
   && !(r.c != null && (1 - r.c / r.bkc) * 100 > 8);
 
@@ -243,9 +250,10 @@ async function load() {
     const on = saved.unis && known.includes(k) ? saved.unis.includes(k) : DEF.includes(k);   // ตลาดใหม่ = เปิดตามค่าเริ่มต้น
     $("unis").insertAdjacentHTML("beforeend", `<label><input type="checkbox" value="${k}" ${on ? "checked" : ""}> ${v}</label>`);
   }
-  if (store.get("cfgVer") !== 3) {   // อัปเดตเป็นเว็บ 2 ชุด: เริ่มที่ "ทั้ง 2 ชุด" · มูลค่า ≥10 ล้าน · ไม่กรองเฉพาะ DR
+  if (store.get("cfgVer") !== 3) {   // อัปเดตเป็นเว็บหลายชุด: เริ่มที่ "ทุกชุด" · มูลค่า ≥10 ล้าน · ไม่กรองเฉพาะ DR
     store.set("cfgVer", 3); saved.mode = "all"; saved.minv = "10"; saved.drOnly = false;
   }
+  if (store.get("cfgS") !== 1) { store.set("cfgS", 1); saved.mode = "all"; }   // เพิ่มชุด 🔥 → เปิดดูทุกชุดครั้งแรก
   if ("drOnly" in saved) $("drOnly").checked = saved.drOnly;
   if ("minv" in saved) $("minv").value = saved.minv;
   setMode(saved.mode || "all", true);
@@ -254,7 +262,7 @@ async function load() {
 }
 
 function setMode(m, quiet) {
-  MODE = ["all", "w", "b"].includes(m) ? m : "all";
+  MODE = ["all", "w", "b", "s"].includes(m) ? m : "all";
   document.querySelectorAll("#modes button").forEach(b => b.classList.toggle("on", b.dataset.m === MODE));
   if (!quiet) apply();
 }
@@ -265,19 +273,19 @@ function apply() {
   const o = {unis, known: Object.keys(DATA.markets), drOnly: $("drOnly").checked, minv: $("minv").value, mode: MODE};
   store.set("cloudSet", o);
   const q = $("q").value.trim().toUpperCase();
-  let nW = 0, nB = 0;
+  let nW = 0, nB = 0, nS = 0;
   rows = DATA.rows.filter(r => {
     if (q) return r.t.includes(q) || allDr(r).some(d => d.includes(q)) || (r.nm || "").toUpperCase().includes(q)
       || (r.pair || []).some(p => p.includes(q) || ((BY[p] || {}).nm || "").toUpperCase().includes(q));
     if (!r.m.some(m => unis.includes(m))) return false;
     if (o.drOnly && !allDr(r).length) return false;
     if ((r.val || 0) < +o.minv) return false;
-    const w = passW(r), b = passB(r);
-    nW += w; nB += b;
-    return MODE === "w" ? w : MODE === "b" ? b : (w || b);
+    const w = passW(r), b = passB(r), x = passS(r);
+    nW += w; nB += b; nS += x;
+    return MODE === "w" ? w : MODE === "b" ? b : MODE === "s" ? x : (w || b || x);
   });
   $("resTitle").innerHTML = q ? `ค้นหา "${q}" ${rows.length} ตัว`
-    : `ผ่าน ${rows.length} ตัว <span class="mut">· 🏆 ชนะบ่อย ${nW} · ⭐ เบรกเอาต์ ${nB}</span>`;
+    : `ผ่าน ${rows.length} ตัว <span class="mut">· 🏆 ชนะบ่อย ${nW} · ⭐ เบรกเอาต์ ${nB} · 🔥 บีบตัว ${nS}</span>`;
   render();
 }
 
@@ -323,18 +331,23 @@ function bkBox(o) {
     `ถ้าซื้อที่ <b>${fmt(px)}</b> → เป้า +10% <b>${fmt(px * 1.1)}</b> · ตัด −10% <b>${fmt(px * 0.9)}</b>` +
     `<span class="mut"> (หรือ +5% ${fmt(px * 1.05)} / −15% ${fmt(px * 0.85)})</span></div>`;
 }
-const setChips = o => (passW(o) ? '<span class="chip sw">🏆 ชนะบ่อย</span>' : "") + (passB(o) ? '<span class="chip sb">⭐ เบรกเอาต์</span>' : "");
+const setChips = o => (passW(o) ? '<span class="chip sw">🏆 ชนะบ่อย</span>' : "") + (passB(o) ? '<span class="chip sb">⭐ เบรกเอาต์</span>' : "")
+  + (passS(o) ? '<span class="chip ss">🔥 บีบตัว</span>' : "");
+const sqBox = o => !passS(o) || o.c == null ? "" :
+  `<div class="sqbox">🔥 บีบตัว · ถ้าซื้อที่ ${fmt(o.c)} → เป้า +10% <b>${fmt(o.c * 1.1)}</b> · ตัด −10% <b>${fmt(o.c * 0.9)}</b> · ถือไม่เกินราว 60 วัน</div>`;
 function whyNot(o) {   // สำหรับหุ้นที่ค้นหาแต่ไม่ผ่านชุดไหน
-  if (passW(o) || passB(o)) return "";
+  if (passW(o) || passB(o) || passS(o)) return "";
   const x = [];
   x.push(o.rsima > 70 ? "✓ RSI-MA > 70" : `✗ RSI-MA ${fmt(o.rsima, 1)} (ต้อง > 70)`);
   x.push(shotD(o) ? "✓ ชอตรายวัน" : "✗ ยังไม่มีชอตรายวัน");
   x.push(o.atr >= 3 && o.atr <= 5 ? "✓ ATR 3–5%" : `✗ ATR ${fmt(o.atr, 1)}% (🏆 ต้อง 3–5%)`);
   x.push(o.bk != null && o.bk < 5 ? `✓ เบรกเอาต์${bkWhen(o)}` : "✗ ไม่มีเบรกเอาต์ใน 5 วัน");
+  x.push(o.sqz ? "✓ ATR บีบ" : "✗ ATR ไม่บีบ (🔥)");
   return `<div class="nopass">ยังไม่ผ่านชุดไหน · ${x.join(" · ")}</div>`;
 }
 const targetTxt = o => [passW(o) && o.c ? `🏆 ${fmt(o.c * 1.05)} / ${fmt(o.c * 0.85)}` : "",
-  passB(o) ? `⭐ ซื้อ ${fmt(o.bkc)} → ${fmt(bkBuy(o) * 1.1)} / ${fmt(bkBuy(o) * 0.9)}` : ""].filter(Boolean).join("<br>") || "–";
+  passB(o) ? `⭐ ซื้อ ${fmt(o.bkc)} → ${fmt(bkBuy(o) * 1.1)} / ${fmt(bkBuy(o) * 0.9)}` : "",
+  passS(o) && o.c ? `🔥 ${fmt(o.c * 1.1)} / ${fmt(o.c * 0.9)}` : ""].filter(Boolean).join("<br>") || "–";
 
 // ---------- หุ้นที่เล่นอยู่ ----------
 const shotChip = o => shotD(o) ? '<span class="chip shc">🎯 ชอตรายวัน</span>' : "";
@@ -374,7 +387,7 @@ const holdBtn = o => `<button type="button" class="hold${isHeld(o.t) ? " on" : "
 
 function render() {
   const r = [...rows].sort((a, b) => {
-    const pa = passW(a) + passB(a), pb = passW(b) + passB(b);
+    const pa = passW(a) + passB(a) + passS(a), pb = passW(b) + passB(b) + passS(b);
     if (pa !== pb) return pb - pa;                       // ผ่านทั้ง 2 ชุดขึ้นก่อน
     const x = a[sortK], y = b[sortK];
     if (x == null) return 1; if (y == null) return -1;
@@ -386,7 +399,7 @@ function render() {
     : `<tr><td colspan="9" class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b>${ctyTag(o.t)}${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${w5Box(o)}${bkBox(o)}${whyNot(o)}${pairHtml(o)}${drBox(o)}
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${w5Box(o)}${bkBox(o)}${sqBox(o)}${whyNot(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
       ${setChips(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ATR ${fmt(o.atr, 1)}%</span>
@@ -467,6 +480,10 @@ async function openChart(t) {
     const px = bkBuy(r), low = px < r.bkc;
     for (const [p, c, tt] of [[r.bkc, "#f9a825", "⭐ ตั้งซื้อ (ปิดวันเบรก)"], [px * 1.1, "#2e7d32", "⭐ เป้า +10%" + (low ? " จากราคาตอนนี้" : "")], [px * 0.9, "#ad1457", "⭐ ตัด −10%"]])
       cs.createPriceLine({price: p, color: c, lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: tt});
+  }
+  if (r && passS(r) && r.c) {   // 🔥 บีบตัว: เป้า +10% / ตัด −10% จากราคาปิดล่าสุด
+    for (const [p, c, tt] of [[r.c * 1.1, "#e65100", "🔥 เป้า +10%"], [r.c * 0.9, "#6a1b9a", "🔥 ตัด −10%"]])
+      cs.createPriceLine({price: p, color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: tt});
   }
   if (r && passW(r) && r.c) {   // 🏆 ชนะบ่อย: เป้า +5% / ตัด −15% จากราคาปิดล่าสุด
     for (const [p, c, tt] of [[r.c * 1.05, "#1565c0", "🏆 เป้า +5%"], [r.c * 0.85, "#c62828", "🏆 ตัด −15%"]])
