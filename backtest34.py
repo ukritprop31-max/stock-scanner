@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 34: เงื่อนไขสำหรับหุ้นเข้าตลาดใหม่ (IPO) ที่ยังไม่มีประวัติพอสำหรับ EMA200/800
+Backtest รอบ 34b (🏆 หุ้นใหม่ + บีบ): เงื่อนไขสำหรับหุ้นเข้าตลาดใหม่ (IPO) ที่ยังไม่มีประวัติพอสำหรับ EMA200/800
 กลุ่มทดสอบ: หุ้นที่ข้อมูลเริ่มหลังต้นช่วง 10 ปี (= เข้าตลาดใหม่/แยกบริษัท) จากทุกตลาด + รายชื่อ IPO ดังเพิ่มเติม
 ดูเฉพาะช่วงอายุ 25–500 วันทำการหลังเข้าตลาด · ซื้อราคาเปิดวันถัดไป · วิธีขาย +5/−15, +10/−10, +10/−15 (60 วัน)
 เงื่อนไขใช้แค่ข้อมูลสั้น: EMA12>26>50, RSI-MA, MACD, ATR, ทะลุ High ตั้งแต่เข้าตลาด, ทะลุกรอบ 25 วันแรก, เหนือราคา IPO ...
@@ -21,7 +21,7 @@ ASTS IONQ ALAB SERV TEM CAVA ONON DUOL MNDY GTLB S PATH CFLT RBLX AFRM TOST BROS
 MNTN VOYG FIGR GEMI NIQ LINE VIK LOAR RBRK OS INTA RXRX DNUT SG BMBL DLO TOST IOT CELH APP RIOT MSTR CPNG GRAB
 AS BRZE FRSH HIMS RUM LUNR QBTS RGTI QUBT SOUN BBAI ACHR JOBY ASPI NNE SMR LEU CRDO NU MELI SE CEG GEV KVUE VLTO SOLV
 ANT QNT""".split()
-EXITS = {"+5/-15": (0.05, 0.15), "+10/-10": (0.10, 0.10), "+10/-15": (0.10, 0.15)}
+EXITS = {"+10/-10": (0.10, 0.10), "+5/-15": (0.05, 0.15), "+10/-15": (0.10, 0.15), "+7/-10": (0.07, 0.10)}
 
 
 def trade(j, px, o, h, l, c, up, dn):
@@ -110,20 +110,22 @@ def main():
 
     for ex in EXITS:
         print("B|" + json.dumps({"exit": ex, "all": st(RET[ex]), "tr": st(RET[ex][PER == 0]), "te": st(RET[ex][PER == 1])}, ensure_ascii=False))
-    combos = [(i,) for i in range(len(names))] + list(combinations(range(len(names)), 2)) + list(combinations(range(len(names)), 3))
-    out = []
-    for cb in combos:
-        m = np.all(FM[:, list(cb)], axis=1)
-        if m.sum() < 150:
-            continue
+    ix = {k: names.index(k) for k in names}
+    want = [
+        ["EMA12>26>50", "RSI-MA>70", "ATR3-5"],
+        ["EMA12>26>50", "RSI-MA>70", "ATR3-5", "ATRบีบ"],
+        ["EMA12>26>50", "RSI-MA>70", "ATR3-5", "ATRบีบ", "เหนือราคาIPO"],
+        ["EMA12>26>50", "RSI-MA>70", "ATRบีบ"],
+        ["EMA12>26>50", "RSI-MA>60", "ATR3-5", "ATRบีบ"],
+        ["EMA12>26>50", "RSI-MA>60", "ATR3-5", "ATRบีบ", "เหนือราคาIPO"],
+        ["RSI-MA>60", "ATR3-5", "ATRบีบ"],
+        ["RSI-MA>60", "เหนือราคาIPO", "ATRบีบ"],
+    ]
+    for w in want:
+        m = np.all(FM[:, [ix[k] for k in w]], axis=1)
         for ex in EXITS:
             a, b, al = st(RET[ex][m & (PER == 0)]), st(RET[ex][m & (PER == 1)]), st(RET[ex][m])
-            if a[0] < 60 or b[0] < 60:
-                continue
-            out.append((cb, ex, a, b, al, len(set(TK[m]))))
-    for ex in EXITS:
-        for cb, e, a, b, al, nt in sorted([x for x in out if x[1] == ex], key=lambda x: -min(x[2][1], x[3][1]))[:12]:
-            print("S|" + json.dumps({"exit": e, "cond": " + ".join(names[q] for q in cb), "tr": a, "te": b, "all": al, "stocks": nt}, ensure_ascii=False))
+            print("S|" + json.dumps({"exit": ex, "cond": " + ".join(w), "tr": a, "te": b, "all": al, "stocks": len(set(TK[m]))}, ensure_ascii=False))
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
 
 
