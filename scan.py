@@ -156,6 +156,15 @@ def load_rr():
         return {}
 
 
+def load_dca():
+    """หุ้นแม่ DR ที่ปันผลไม่ลด 6 ปี + ยอดขายโตทุกปี (dca_screen.py → dca_dr.json สัปดาห์ละครั้ง)"""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dca_dr.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 def regime(data):
     """ทิศทางตลาด: ดัชนีปิดเหนือหรือใต้ EMA200 (SET และ S&P 500)"""
     out = {}
@@ -214,6 +223,7 @@ def main():
     data = C.download_prices(tickers, lambda d, t: print(f"  {d}/{t}", flush=True))
     pe_cache = C.refresh_pe(list(data.keys()))
     rr = load_rr()
+    dca = load_dca()
     # รายชั่วโมง: เฉพาะกลุ่มที่ใช้หาจังหวะเข้า (หุ้นธีม, SET100, หุ้นแม่ DR ไทย, Nasdaq-100)
     HOURLY_MKTS = {"theme", "set100", "thai", "thai_dr", "nasdaq100"}
     hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS], period="730d")
@@ -264,6 +274,7 @@ def main():
                 **pe_fields(pe_cache.get(t), close),
                 **breakout_fields(df, ind),
                 **({"rr": rr["stocks"][t]} if t in rr.get("stocks", {}) else {}),
+                **({"dg": dca["stocks"][t]} if t in dca.get("stocks", {}) else {}),
                 # MACD เทียบเป็น % ของราคา 10 วันล่าสุด (ใหม่สุดอยู่หน้า) ใช้หา "MACD กลับมาแตะโซน 0"
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
@@ -345,7 +356,7 @@ def main():
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "markets": {k: v[0] for k, v in C.UNIVERSES.items()},
-        "count": len(rows), "errors": errors, "info": info, "drq": C.DR_QUOTES,
+        "count": len(rows), "errors": errors, "info": info, "drq": C.DR_QUOTES, "dca_updated": dca.get("updated"),
         "dr_updated": json.load(open(C.DR_FILE, encoding="utf-8")).get("fetched") if os.path.exists(C.DR_FILE) else None,
         "regime": regime(data),
         "rr_info": {k: rr[k] for k in ("updated", "count", "episodes") if k in rr},
