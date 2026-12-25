@@ -165,7 +165,7 @@
       <button type="button" data-m="d" class="dca">🌱 DCA ปันผลโต (DR)</button>
     </div>
     <div class="setcard dcacard"><b>🌱 DCA ปันผลโต (DR)</b> — สำหรับสะสมรายเดือนระยะยาว <u>ไม่ใช่สัญญาณซื้อขาย</u> · หุ้นแม่ของ DR ไทยที่<br>
-      ปันผลต่อหุ้น<b>ไม่ลดเลย 6 ปีติด</b> + <b>ยอดขายโตทุกปี</b> (งบ 3–4 ปีล่าสุด) + ปันผลตอนนี้ <b>≥ 1.5%/ปี</b> + จ่ายปันผลไม่เกิน 80% ของกำไร + <b>DR มูลค่าซื้อขาย ≥ 1 ล้านบาท/วัน</b><br>
+      ปันผลต่อหุ้น<b>ไม่ลดเลย 6 ปีติด</b> + <b>ยอดขายโตทุกปี</b> (งบ 3–4 ปีล่าสุด) + ปันผลตอนนี้ <b>≥ 1.5%/ปี</b> (หรือ ≥ 1% ถ้าปันผลโต ≥ 15%/ปี) + จ่ายปันผลไม่เกิน 80% ของกำไร + <b>DR มูลค่าซื้อขายเฉลี่ย 20 วัน ≥ 0.3 ล้านบาท/วัน</b> (✅ ≥ 1 ล้าน = สภาพคล่องดี)<br>
       <span class="mut">DCA เดือนละเท่า ๆ กัน 5–10 ตัวหลายกลุ่ม · นำปันผลไปซื้อเพิ่ม · ช่วงที่ราคาต่ำกว่า EMA200 = ได้ของถูก · ทบทวนปีละครั้ง ถ้าลดปันผลหรือยอดขายหด 2 ปีติดค่อยเปลี่ยนตัว · รายชื่อตรวจใหม่ทุกสัปดาห์<span id="dcaUpd"></span></span></div>
     <div class="setcard"><b>① 🏆 ชนะบ่อย · ชนะ 84%</b> — RSI-MA &gt; 70 + ชอตรายวัน + ATR 3–5%<br>
       ซื้อราคาตลาด · ขายที่ <b>+5%</b> · ตัดขาดทุน <b>−15%</b> · ถือไม่เกินราว 60 วัน<br>
@@ -255,8 +255,10 @@ const passS = r => r.rsima > 60 && r.atr >= 3 && r.atr <= 5 && !!r.sqz;         
 const passN = r => r.nb != null && r.nb < 800 && !!r.r3 && r.rsima > 70 && r.atr >= 3 && r.atr <= 5;   // 🆕 หุ้นใหม่
 const drTop = r => { const Q = (DATA && DATA.drq) || {}; let b = null;
   for (const s of allDr(r)) { const q = Q[s]; if (q && q.val != null && (!b || q.val > b.val)) b = {s, val: q.val, px: q.px}; } return b; };
-const passD = r => { if (!r.dg || !(r.dy >= 1.5)) return false; const po = (r.fd || {}).po;
-  if (po != null && po > 0.8) return false; const b = drTop(r); return !!b && b.val >= 1; };   // 🌱 DCA ปันผลโต
+const drBest = r => r.dg && r.dg.drb ? {s: r.dg.drb, val: r.dg.drv, avg: true} : drTop(r);   // DR ที่ซื้อขายมากสุด (เฉลี่ย 20 วัน)
+const divOk = r => r.dy >= 1.5 || (r.dy >= 1 && r.dg && r.dg.dcagr >= 15);                     // ปันผลดี
+const passD = r => { if (!r.dg || !divOk(r)) return false; const po = (r.fd || {}).po;
+  if (po != null && po > 0.8) return false; const b = drBest(r); return !!b && b.val >= 0.3; };   // 🌱 DCA ปันผลโต
 const dScore = r => (r.dy || 0) + (r.dg ? r.dg.dcagr / 2 + r.dg.rcagr / 4 : 0);
 const passQ = r => r.bk != null && r.bk < 5 && r.bkc > 0 && !!r.bksq && !!r.bknh            // 💥 บีบก่อนเบรก
   && !(r.c != null && (1 - r.c / r.bkc) * 100 > 8);
@@ -371,12 +373,12 @@ const setChips = o => (passW(o) ? '<span class="chip sw">① 🏆 ชนะบ�
   + (passS(o) ? '<span class="chip ss">④ 🔥 บีบตัว 70–74%</span>' : "") + (passB(o) ? '<span class="chip sb">⑤ ⭐ เบรกเอาต์ 60–66%</span>' : "");
 const winScore = o => Math.max(passW(o) ? 84 : 0, passN(o) ? 83.9 : 0, passQ(o) ? 75 : 0, passS(o) ? 72 : 0, passB(o) ? 63 : 0);
 const dChip = o => passD(o) ? '<span class="chip sd">🌱 DCA ปันผลโต</span>' : "";
-const dBox = o => { if (!o.dg) return ""; const b = drTop(o), po = (o.fd || {}).po;
+const dBox = o => { if (!o.dg) return ""; const b = drBest(o), po = (o.fd || {}).po;
   return `<div class="dbox">🌱 ปันผล <b>${fmt(o.dy, 1)}%</b>/ปี · ปันผลโตปีละ <b>${fmt(o.dg.dcagr, 1)}%</b> (ไม่ลด ${o.dg.dyears} ปีติด ถึงปี ${o.dg.dlast})`
     + ` · ยอดขายโตปีละ <b>${fmt(o.dg.rcagr, 1)}%</b> (โตทุกปี ${o.dg.ryears} ปี)${po != null ? ` · จ่ายปันผล ${fmt(po * 100, 0)}% ของกำไร` : ""}<br>`
-    + (b ? `DR ที่ซื้อขายมากสุด <b>${b.s}</b> · มูลค่า ${fmt(b.val, 1)} ล้านบาท` : "ไม่มีข้อมูลวอลุ่ม DR")
+    + (b ? `DR ที่ซื้อขายมากสุด <b>${b.s}</b> · มูลค่า${b.avg ? "เฉลี่ย 20 วัน" : ""} ${fmt(b.val, 2)} ล้านบาท/วัน${b.val >= 1 ? " ✅ สภาพคล่องดี" : ""}` : "ไม่มีข้อมูลวอลุ่ม DR")
     + (o.d200 != null ? ` · ราคา${o.d200 < 0 ? `<b> ต่ำกว่า EMA200 ${fmt(-o.d200, 1)}%</b> (ช่วงสะสมราคาถูก)` : ` เหนือ EMA200 ${fmt(o.d200, 1)}%`}` : "")
-    + (passD(o) ? "" : `<br><span class="mut">ยังไม่ผ่านชุด 🌱: ${!(o.dy >= 1.5) ? "ปันผลต่ำกว่า 1.5% " : ""}${po != null && po > 0.8 ? "จ่ายปันผลเกิน 80% ของกำไร " : ""}${!b || b.val < 1 ? "DR วอลุ่มต่ำ" : ""}</span>`) + `</div>`; };
+    + (passD(o) ? "" : `<br><span class="mut">ยังไม่ผ่านชุด 🌱: ${!divOk(o) ? "ปันผลยังไม่ถึงเกณฑ์ " : ""}${po != null && po > 0.8 ? "จ่ายปันผลเกิน 80% ของกำไร " : ""}${!b || b.val < 0.3 ? "DR ซื้อขายน้อย (ต่ำกว่า 0.3 ล้านบาท/วัน)" : ""}</span>`) + `</div>`; };
 const newTag = o => o.nb != null && o.nb < 800 ? `<span class="chip">🆕 มีข้อมูล ${o.nb} วัน${o.ip0 ? " · ราคาวันแรก " + fmt(o.ip0) + " (" + (o.c >= o.ip0 ? "+" : "") + fmt((o.c / o.ip0 - 1) * 100, 0) + "%)" : ""}</span>` : "";
 const nBox = o => !passN(o) || o.c == null ? "" :
   `<div class="nbox">🆕 หุ้นใหม่ · ถ้าซื้อที่ ${fmt(o.c)} → ขายที่ +5% <b>${fmt(o.c * 1.05)}</b> · ตัด −15% <b>${fmt(o.c * 0.85)}</b> · ถือไม่เกินราว 60 วัน`
