@@ -22,3 +22,4 @@ for r in d["rows"]:
 out.sort(key=lambda x: (not x[0], -((x[3] or 0) + x[4] / 2 + x[5] / 4)))
 for x in out:
     print("DIAG|" + ("PASS " if x[0] else "---- ") + json.dumps(x[1:], ensure_ascii=False))
+# rerun
