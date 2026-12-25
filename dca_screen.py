@@ -52,10 +52,30 @@ def one(it):
     return None
 
 
+def dr_value(drs):
+    """มูลค่าซื้อขายเฉลี่ย 20 วันของ DR แต่ละตัว (ล้านบาท/วัน) → (DR ที่ซื้อขายมากสุด, มูลค่า)"""
+    best = (None, 0.0)
+    for s in drs:
+        try:
+            h = yf.Ticker(s + ".BK").history(period="2mo", auto_adjust=False)
+            if len(h):
+                v = float((h["Close"] * h["Volume"]).tail(20).mean()) / 1e6
+                if v > best[1]:
+                    best = (s, round(v, 2))
+        except Exception:
+            pass
+    return best
+
+
 def main():
     items = [x for x in C.load_dr() if not x.get("etf")]
     with ThreadPoolExecutor(6) as ex:
         res = dict(r for r in ex.map(one, items) if r)
+    drs = {x["y"]: x.get("drs") or [] for x in items}
+    with ThreadPoolExecutor(6) as ex:
+        for t, (s, v) in zip(list(res), ex.map(lambda t: dr_value(drs.get(t, [])), list(res))):
+            res[t]["drb"], res[t]["drv"] = s, v
+    print("DR value:", sorted(((v["drv"], t) for t, v in res.items()), reverse=True))
     out = {"updated": dt.datetime.utcnow().strftime("%Y-%m-%d"), "checked": len(items), "stocks": res}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=0, sort_keys=True)
