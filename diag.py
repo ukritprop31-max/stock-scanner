@@ -1,25 +1,12 @@
-# ตรวจชุด 🌱 DCA ปันผลโต (DR) บนเว็บที่เผยแพร่
-import json
-import requests
-B = "https://ukritprop31-max.github.io/stock-scanner/"
-html = requests.get(B, timeout=30).text
-print("DIAG|page_dca", "passD" in html and 'data-m="d"' in html)
-d = requests.get(B + "data/scan.json", timeout=60).json()
-Q = d.get("drq") or {}
-print("DIAG|updated", d["updated"], "dca_updated", d.get("dca_updated"), "rows_with_dg", sum(1 for r in d["rows"] if r.get("dg")))
-out = []
-for r in d["rows"]:
-    g = r.get("dg")
-    if not g:
-        continue
-    drs = r.get("dr") or []
-    for p in r.get("pair") or []:
-        pass
-    best = max(((s, (Q.get(s) or {}).get("val")) for s in drs if (Q.get(s) or {}).get("val") is not None), key=lambda x: x[1], default=None)
-    po = (r.get("fd") or {}).get("po")
-    ok = (r.get("dy") or 0) >= 1.5 and not (po is not None and po > 0.8) and best and best[1] >= 1
-    out.append((ok, r["t"], r.get("nm"), r.get("dy"), g["dcagr"], g["rcagr"], po, best, r.get("d200")))
-out.sort(key=lambda x: (not x[0], -((x[3] or 0) + x[4] / 2 + x[5] / 4)))
-for x in out:
-    print("DIAG|" + ("PASS " if x[0] else "---- ") + json.dumps(x[1:], ensure_ascii=False))
-# rerun
+# ทดสอบว่า Yahoo มีประวัติราคา/วอลุ่มของ DR ไทยไหม (ไว้คิดมูลค่าซื้อขายเฉลี่ย 20 วัน)
+import yfinance as yf
+for s in ["NVDA80.BK", "KO80.BK", "MS06.BK", "JPMUS19.BK", "FPTVN19.BK", "TENCENT80.BK", "PNG80.BK", "AMGN06.BK"]:
+    try:
+        h = yf.Ticker(s).history(period="2mo", auto_adjust=False)
+        if len(h):
+            v = (h["Close"] * h["Volume"]).tail(20)
+            print("DIAG|", s, len(h), "last", h.index[-1].date(), "avg20_mTHB", round(float(v.mean()) / 1e6, 2), "median", round(float(v.median()) / 1e6, 2))
+        else:
+            print("DIAG|", s, "no data")
+    except Exception as e:
+        print("DIAG|", s, "err", e)
