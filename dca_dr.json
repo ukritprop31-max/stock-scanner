@@ -1,0 +1,321 @@
+{
+"checked": 295,
+"stocks": {
+"002371.SZ": {
+"dcagr": 65.3,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 38.9,
+"ryears": 3
+},
+"0700.HK": {
+"dcagr": 28.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 10.7,
+"ryears": 3
+},
+"0941.HK": {
+"dcagr": 10.2,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 3.9,
+"ryears": 3
+},
+"2802.T": {
+"dcagr": 18.4,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.2,
+"ryears": 3
+},
+"6758.T": {
+"dcagr": 18.8,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 4.4,
+"ryears": 3
+},
+"6861.T": {
+"dcagr": 28.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 8.2,
+"ryears": 3
+},
+"7203.T": {
+"dcagr": 13.7,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 10.9,
+"ryears": 3
+},
+"8316.T": {
+"dcagr": 14.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 15.9,
+"ryears": 3
+},
+"9983.T": {
+"dcagr": 20.9,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 12.7,
+"ryears": 3
+},
+"9984.T": {
+"dcagr": 4.9,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.9,
+"ryears": 3
+},
+"AAPL": {
+"dcagr": 5.2,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 7.7,
+"ryears": 3
+},
+"AMAT": {
+"dcagr": 13.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 9.1,
+"ryears": 3
+},
+"AMGN": {
+"dcagr": 8.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 11.8,
+"ryears": 3
+},
+"AVGO": {
+"dcagr": 13.7,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 43.8,
+"ryears": 3
+},
+"AXP": {
+"dcagr": 12.0,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 11.0,
+"ryears": 3
+},
+"BAC": {
+"dcagr": 8.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 6.0,
+"ryears": 3
+},
+"FPT.VN": {
+"dcagr": 14.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 16.8,
+"ryears": 3
+},
+"GE": {
+"dcagr": 39.0,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 16.3,
+"ryears": 3
+},
+"HPE": {
+"dcagr": 2.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 17.1,
+"ryears": 3
+},
+"IBM": {
+"dcagr": 1.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 3.7,
+"ryears": 3
+},
+"JNJ": {
+"dcagr": 5.4,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.6,
+"ryears": 3
+},
+"JPM": {
+"dcagr": 9.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 12.3,
+"ryears": 3
+},
+"KO": {
+"dcagr": 4.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 3.7,
+"ryears": 3
+},
+"LLY": {
+"dcagr": 15.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 31.7,
+"ryears": 3
+},
+"MA": {
+"dcagr": 14.9,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 13.8,
+"ryears": 3
+},
+"MPWR": {
+"dcagr": 25.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 15.9,
+"ryears": 3
+},
+"MRK": {
+"dcagr": 7.2,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 3.1,
+"ryears": 3
+},
+"MS": {
+"dcagr": 19.8,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 9.6,
+"ryears": 3
+},
+"MSFT": {
+"dcagr": 10.3,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 16.1,
+"ryears": 3
+},
+"NOVO-B.CO": {
+"dcagr": 19.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 20.4,
+"ryears": 3
+},
+"NVDA": {
+"dcagr": 16.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 100.0,
+"ryears": 3
+},
+"OR.PA": {
+"dcagr": 10.5,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 4.8,
+"ryears": 3
+},
+"ORCL": {
+"dcagr": 13.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 10.5,
+"ryears": 3
+},
+"PEP": {
+"dcagr": 6.8,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 2.8,
+"ryears": 3
+},
+"PG": {
+"dcagr": 5.9,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 2.0,
+"ryears": 3
+},
+"RMS.PA": {
+"dcagr": 33.7,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 11.3,
+"ryears": 3
+},
+"S68.SI": {
+"dcagr": 4.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 9.3,
+"ryears": 3
+},
+"SAN.PA": {
+"dcagr": 4.2,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.0,
+"ryears": 3
+},
+"SBUX": {
+"dcagr": 8.6,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 1.8,
+"ryears": 3
+},
+"SU.PA": {
+"dcagr": 8.8,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.5,
+"ryears": 3
+},
+"TRV": {
+"dcagr": 5.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 9.8,
+"ryears": 3
+},
+"UNH": {
+"dcagr": 13.2,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 11.4,
+"ryears": 3
+},
+"V": {
+"dcagr": 15.1,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 12.0,
+"ryears": 3
+},
+"VST": {
+"dcagr": 10.3,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 8.9,
+"ryears": 3
+},
+"WMT": {
+"dcagr": 4.9,
+"dlast": 2025,
+"dyears": 6,
+"rcagr": 5.3,
+"ryears": 3
+}
+},
+"updated": "2026-12-25"
+}
