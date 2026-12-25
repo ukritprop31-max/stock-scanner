@@ -4,6 +4,8 @@
 "002371.SZ": {
 "dcagr": 65.3,
 "dlast": 2025,
+"drb": "NAURA80",
+"drv": 0.42,
 "dyears": 6,
 "rcagr": 38.9,
 "ryears": 3
@@ -11,6 +13,8 @@
 "0700.HK": {
 "dcagr": 28.5,
 "dlast": 2025,
+"drb": "TENCENT80",
+"drv": 15.45,
 "dyears": 6,
 "rcagr": 10.7,
 "ryears": 3
@@ -18,6 +22,8 @@
 "0941.HK": {
 "dcagr": 10.2,
 "dlast": 2025,
+"drb": "CHMOBILE19",
+"drv": 0.24,
 "dyears": 6,
 "rcagr": 3.9,
 "ryears": 3
@@ -25,6 +31,8 @@
 "2802.T": {
 "dcagr": 18.4,
 "dlast": 2025,
+"drb": "AJINO23",
+"drv": 0.05,
 "dyears": 6,
 "rcagr": 5.2,
 "ryears": 3
@@ -32,6 +40,8 @@
 "6758.T": {
 "dcagr": 18.8,
 "dlast": 2025,
+"drb": "SONY80",
+"drv": 0.54,
 "dyears": 6,
 "rcagr": 4.4,
 "ryears": 3
@@ -39,6 +49,8 @@
 "6861.T": {
 "dcagr": 28.5,
 "dlast": 2025,
+"drb": "KEYENCE23",
+"drv": 0.14,
 "dyears": 6,
 "rcagr": 8.2,
 "ryears": 3
@@ -46,6 +58,8 @@
 "7203.T": {
 "dcagr": 13.7,
 "dlast": 2025,
+"drb": "TOYOTA80",
+"drv": 0.16,
 "dyears": 6,
 "rcagr": 10.9,
 "ryears": 3
@@ -53,6 +67,8 @@
 "8316.T": {
 "dcagr": 14.6,
 "dlast": 2025,
+"drb": "SMFG19",
+"drv": 0.04,
 "dyears": 6,
 "rcagr": 15.9,
 "ryears": 3
@@ -60,6 +76,8 @@
 "9983.T": {
 "dcagr": 20.9,
 "dlast": 2025,
+"drb": "UNIQLO80",
+"drv": 0.24,
 "dyears": 6,
 "rcagr": 12.7,
 "ryears": 3
@@ -67,6 +85,8 @@
 "9984.T": {
 "dcagr": 4.9,
 "dlast": 2025,
+"drb": "SOFTBANK23",
+"drv": 2.25,
 "dyears": 6,
 "rcagr": 5.9,
 "ryears": 3
@@ -74,6 +94,8 @@
 "AAPL": {
 "dcagr": 5.2,
 "dlast": 2025,
+"drb": "AAPL80",
+"drv": 3.78,
 "dyears": 6,
 "rcagr": 7.7,
 "ryears": 3
@@ -81,6 +103,8 @@
 "AMAT": {
 "dcagr": 13.6,
 "dlast": 2025,
+"drb": "AMAT01",
+"drv": 1.8,
 "dyears": 6,
 "rcagr": 9.1,
 "ryears": 3
@@ -88,6 +112,8 @@
 "AMGN": {
 "dcagr": 8.6,
 "dlast": 2025,
+"drb": "AMGN06",
+"drv": 0.33,
 "dyears": 6,
 "rcagr": 11.8,
 "ryears": 3
@@ -95,6 +121,8 @@
 "AVGO": {
 "dcagr": 13.7,
 "dlast": 2025,
+"drb": "AVGO80",
+"drv": 28.95,
 "dyears": 6,
 "rcagr": 43.8,
 "ryears": 3
@@ -102,6 +130,8 @@
 "AXP": {
 "dcagr": 12.0,
 "dlast": 2025,
+"drb": "AXP06",
+"drv": 0.18,
 "dyears": 6,
 "rcagr": 11.0,
 "ryears": 3
@@ -109,6 +139,8 @@
 "BAC": {
 "dcagr": 8.6,
 "dlast": 2025,
+"drb": "BAC03",
+"drv": 0.38,
 "dyears": 6,
 "rcagr": 6.0,
 "ryears": 3
@@ -116,6 +148,8 @@
 "FPT.VN": {
 "dcagr": 14.5,
 "dlast": 2025,
+"drb": "FPTVN19",
+"drv": 2.66,
 "dyears": 6,
 "rcagr": 16.8,
 "ryears": 3
@@ -123,6 +157,8 @@
 "GE": {
 "dcagr": 39.0,
 "dlast": 2025,
+"drb": "GE03",
+"drv": 1.68,
 "dyears": 6,
 "rcagr": 16.3,
 "ryears": 3
@@ -130,6 +166,8 @@
 "HPE": {
 "dcagr": 2.5,
 "dlast": 2025,
+"drb": "HPE80",
+"drv": 3.52,
 "dyears": 6,
 "rcagr": 17.1,
 "ryears": 3
@@ -137,6 +175,8 @@
 "IBM": {
 "dcagr": 1.5,
 "dlast": 2025,
+"drb": "IBM06",
+"drv": 0.32,
 "dyears": 6,
 "rcagr": 3.7,
 "ryears": 3
@@ -144,6 +184,8 @@
 "JNJ": {
 "dcagr": 5.4,
 "dlast": 2025,
+"drb": "JNJ03",
+"drv": 0.51,
 "dyears": 6,
 "rcagr": 5.6,
 "ryears": 3
@@ -151,6 +193,8 @@
 "JPM": {
 "dcagr": 9.1,
 "dlast": 2025,
+"drb": "JPMUS06",
+"drv": 0.42,
 "dyears": 6,
 "rcagr": 12.3,
 "ryears": 3
@@ -158,6 +202,8 @@
 "KO": {
 "dcagr": 4.1,
 "dlast": 2025,
+"drb": "KO80",
+"drv": 0.53,
 "dyears": 6,
 "rcagr": 3.7,
 "ryears": 3
@@ -165,6 +211,8 @@
 "LLY": {
 "dcagr": 15.1,
 "dlast": 2025,
+"drb": "LLY80",
+"drv": 7.2,
 "dyears": 6,
 "rcagr": 31.7,
 "ryears": 3
@@ -172,6 +220,8 @@
 "MA": {
 "dcagr": 14.9,
 "dlast": 2025,
+"drb": "MA80",
+"drv": 2.43,
 "dyears": 6,
 "rcagr": 13.8,
 "ryears": 3
@@ -179,6 +229,8 @@
 "MPWR": {
 "dcagr": 25.5,
 "dlast": 2025,
+"drb": "MPWR23",
+"drv": 0.15,
 "dyears": 6,
 "rcagr": 15.9,
 "ryears": 3
@@ -186,6 +238,8 @@
 "MRK": {
 "dcagr": 7.2,
 "dlast": 2025,
+"drb": "MRK80",
+"drv": 0.08,
 "dyears": 6,
 "rcagr": 3.1,
 "ryears": 3
@@ -193,6 +247,8 @@
 "MS": {
 "dcagr": 19.8,
 "dlast": 2025,
+"drb": "MS06",
+"drv": 0.22,
 "dyears": 6,
 "rcagr": 9.6,
 "ryears": 3
@@ -200,6 +256,8 @@
 "MSFT": {
 "dcagr": 10.3,
 "dlast": 2025,
+"drb": "MSFT80",
+"drv": 5.94,
 "dyears": 6,
 "rcagr": 16.1,
 "ryears": 3
@@ -207,6 +265,8 @@
 "NOVO-B.CO": {
 "dcagr": 19.1,
 "dlast": 2025,
+"drb": "NOVOB80",
+"drv": 3.66,
 "dyears": 6,
 "rcagr": 20.4,
 "ryears": 3
@@ -214,6 +274,8 @@
 "NVDA": {
 "dcagr": 16.5,
 "dlast": 2025,
+"drb": "NVDA80",
+"drv": 219.31,
 "dyears": 6,
 "rcagr": 100.0,
 "ryears": 3
@@ -221,6 +283,8 @@
 "OR.PA": {
 "dcagr": 10.5,
 "dlast": 2025,
+"drb": "LOREAL80",
+"drv": 0.25,
 "dyears": 6,
 "rcagr": 4.8,
 "ryears": 3
@@ -228,6 +292,8 @@
 "ORCL": {
 "dcagr": 13.1,
 "dlast": 2025,
+"drb": "ORCL80",
+"drv": 2.69,
 "dyears": 6,
 "rcagr": 10.5,
 "ryears": 3
@@ -235,6 +301,8 @@
 "PEP": {
 "dcagr": 6.8,
 "dlast": 2025,
+"drb": "PEP80",
+"drv": 0.2,
 "dyears": 6,
 "rcagr": 2.8,
 "ryears": 3
@@ -242,6 +310,8 @@
 "PG": {
 "dcagr": 5.9,
 "dlast": 2025,
+"drb": "PNG80",
+"drv": 0.07,
 "dyears": 6,
 "rcagr": 2.0,
 "ryears": 3
@@ -249,6 +319,8 @@
 "RMS.PA": {
 "dcagr": 33.7,
 "dlast": 2025,
+"drb": "HERMES80",
+"drv": 0.49,
 "dyears": 6,
 "rcagr": 11.3,
 "ryears": 3
@@ -256,6 +328,8 @@
 "S68.SI": {
 "dcagr": 4.6,
 "dlast": 2025,
+"drb": "SGX19",
+"drv": 0.01,
 "dyears": 6,
 "rcagr": 9.3,
 "ryears": 3
@@ -263,6 +337,8 @@
 "SAN.PA": {
 "dcagr": 4.2,
 "dlast": 2025,
+"drb": "SANOFI80",
+"drv": 0.45,
 "dyears": 6,
 "rcagr": 5.0,
 "ryears": 3
@@ -270,6 +346,8 @@
 "SBUX": {
 "dcagr": 8.6,
 "dlast": 2025,
+"drb": "SBUX80",
+"drv": 0.06,
 "dyears": 6,
 "rcagr": 1.8,
 "ryears": 3
@@ -277,6 +355,8 @@
 "SU.PA": {
 "dcagr": 8.8,
 "dlast": 2025,
+"drb": "SCHDER80",
+"drv": 0.38,
 "dyears": 6,
 "rcagr": 5.5,
 "ryears": 3
@@ -284,6 +364,8 @@
 "TRV": {
 "dcagr": 5.1,
 "dlast": 2025,
+"drb": "TRVUS06",
+"drv": 0.05,
 "dyears": 6,
 "rcagr": 9.8,
 "ryears": 3
@@ -291,6 +373,8 @@
 "UNH": {
 "dcagr": 13.2,
 "dlast": 2025,
+"drb": "UNH19",
+"drv": 0.5,
 "dyears": 6,
 "rcagr": 11.4,
 "ryears": 3
@@ -298,6 +382,8 @@
 "V": {
 "dcagr": 15.1,
 "dlast": 2025,
+"drb": "VISA80",
+"drv": 1.47,
 "dyears": 6,
 "rcagr": 12.0,
 "ryears": 3
@@ -305,6 +391,8 @@
 "VST": {
 "dcagr": 10.3,
 "dlast": 2025,
+"drb": "VST03",
+"drv": 1.24,
 "dyears": 6,
 "rcagr": 8.9,
 "ryears": 3
@@ -312,6 +400,8 @@
 "WMT": {
 "dcagr": 4.9,
 "dlast": 2025,
+"drb": "WMT80",
+"drv": 0.26,
 "dyears": 6,
 "rcagr": 5.3,
 "ryears": 3
