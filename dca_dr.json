@@ -95,7 +95,7 @@
 "dcagr": 5.2,
 "dlast": 2025,
 "drb": "AAPL80",
-"drv": 3.78,
+"drv": 3.83,
 "dyears": 6,
 "rcagr": 7.7,
 "ryears": 3
@@ -122,7 +122,7 @@
 "dcagr": 13.7,
 "dlast": 2025,
 "drb": "AVGO80",
-"drv": 28.95,
+"drv": 29.55,
 "dyears": 6,
 "rcagr": 43.8,
 "ryears": 3
@@ -131,7 +131,7 @@
 "dcagr": 12.0,
 "dlast": 2025,
 "drb": "AXP06",
-"drv": 0.18,
+"drv": 0.19,
 "dyears": 6,
 "rcagr": 11.0,
 "ryears": 3
@@ -140,7 +140,7 @@
 "dcagr": 8.6,
 "dlast": 2025,
 "drb": "BAC03",
-"drv": 0.38,
+"drv": 0.4,
 "dyears": 6,
 "rcagr": 6.0,
 "ryears": 3
@@ -175,8 +175,8 @@
 "IBM": {
 "dcagr": 1.5,
 "dlast": 2025,
-"drb": "IBM06",
-"drv": 0.32,
+"drb": "IBM23",
+"drv": 0.39,
 "dyears": 6,
 "rcagr": 3.7,
 "ryears": 3
@@ -185,7 +185,7 @@
 "dcagr": 5.4,
 "dlast": 2025,
 "drb": "JNJ03",
-"drv": 0.51,
+"drv": 0.52,
 "dyears": 6,
 "rcagr": 5.6,
 "ryears": 3
@@ -194,7 +194,7 @@
 "dcagr": 9.1,
 "dlast": 2025,
 "drb": "JPMUS06",
-"drv": 0.42,
+"drv": 0.45,
 "dyears": 6,
 "rcagr": 12.3,
 "ryears": 3
@@ -212,7 +212,7 @@
 "dcagr": 15.1,
 "dlast": 2025,
 "drb": "LLY80",
-"drv": 7.2,
+"drv": 7.33,
 "dyears": 6,
 "rcagr": 31.7,
 "ryears": 3
@@ -257,7 +257,7 @@
 "dcagr": 10.3,
 "dlast": 2025,
 "drb": "MSFT80",
-"drv": 5.94,
+"drv": 5.97,
 "dyears": 6,
 "rcagr": 16.1,
 "ryears": 3
@@ -266,7 +266,7 @@
 "dcagr": 19.1,
 "dlast": 2025,
 "drb": "NOVOB80",
-"drv": 3.66,
+"drv": 3.68,
 "dyears": 6,
 "rcagr": 20.4,
 "ryears": 3
@@ -275,7 +275,7 @@
 "dcagr": 16.5,
 "dlast": 2025,
 "drb": "NVDA80",
-"drv": 219.31,
+"drv": 220.82,
 "dyears": 6,
 "rcagr": 100.0,
 "ryears": 3
@@ -284,7 +284,7 @@
 "dcagr": 10.5,
 "dlast": 2025,
 "drb": "LOREAL80",
-"drv": 0.25,
+"drv": 0.27,
 "dyears": 6,
 "rcagr": 4.8,
 "ryears": 3
@@ -293,7 +293,7 @@
 "dcagr": 13.1,
 "dlast": 2025,
 "drb": "ORCL80",
-"drv": 2.69,
+"drv": 2.74,
 "dyears": 6,
 "rcagr": 10.5,
 "ryears": 3
@@ -311,7 +311,7 @@
 "dcagr": 5.9,
 "dlast": 2025,
 "drb": "PNG80",
-"drv": 0.07,
+"drv": 0.08,
 "dyears": 6,
 "rcagr": 2.0,
 "ryears": 3
@@ -320,7 +320,7 @@
 "dcagr": 33.7,
 "dlast": 2025,
 "drb": "HERMES80",
-"drv": 0.49,
+"drv": 0.5,
 "dyears": 6,
 "rcagr": 11.3,
 "ryears": 3
@@ -356,7 +356,7 @@
 "dcagr": 8.8,
 "dlast": 2025,
 "drb": "SCHDER80",
-"drv": 0.38,
+"drv": 0.39,
 "dyears": 6,
 "rcagr": 5.5,
 "ryears": 3
@@ -374,7 +374,7 @@
 "dcagr": 13.2,
 "dlast": 2025,
 "drb": "UNH19",
-"drv": 0.5,
+"drv": 0.51,
 "dyears": 6,
 "rcagr": 11.4,
 "ryears": 3
@@ -383,7 +383,7 @@
 "dcagr": 15.1,
 "dlast": 2025,
 "drb": "VISA80",
-"drv": 1.47,
+"drv": 1.5,
 "dyears": 6,
 "rcagr": 12.0,
 "ryears": 3
@@ -407,5 +407,5 @@
 "ryears": 3
 }
 },
-"updated": "2026-12-25"
+"updated": "2026-12-27"
 }
