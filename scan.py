@@ -279,6 +279,7 @@ def main():
                 "mzs": [round(float(v), 3) for v in (ind["macd"] / df["Close"] * 100).dropna().values[::-1][:10]],
                 "d800": C._f((close / e[800] - 1) * 100) if e[800] else None,
                 "d200": C._f((close / e[200] - 1) * 100) if e[200] else None,
+                "u50": bool(e[50] and e[200] and e[50] > e[200]),               # EMA50 เหนือ EMA200 (แนวโน้มใหญ่ยังขึ้น)
                 "ribbon": ribbon, "rib6": bool(rib6), "a800": bool(e[800] and close > e[800]),
                 "nb": len(df),                                                   # จำนวนวันที่มีข้อมูล (หุ้นใหม่ < 800)
                 "r3": bool(len(df) >= 50 and e[12] and e[26] and e[50] and e[12] > e[26] > e[50]),   # EMA 12>26>50
