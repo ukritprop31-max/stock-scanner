@@ -25,3 +25,4 @@ for r in d["rows"]:
         out.append((dy * 1.5 + min(g["dcagr"], 20) / 4 + min(g["rcagr"], 20) / 4, r["t"], r.get("nm"), dy, g["dcagr"], g["rcagr"], r.get("pe"), g.get("drb"), g.get("drv"), r.get("d200"), r.get("u50")))
 for x in sorted(out, reverse=True):
     print("DIAG|" + json.dumps(x[1:], ensure_ascii=False))
+# rerun
