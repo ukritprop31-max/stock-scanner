@@ -3,7 +3,7 @@ import json
 import requests
 B = "https://ukritprop31-max.github.io/stock-scanner/"
 html = requests.get(B, timeout=30).text
-print("DIAG|page", "downD" in html and "ช่วงสะสมราคาถูก" not in html)
+print("DIAG|page", "upD" in html)
 d = requests.get(B + "data/scan.json", timeout=60).json()
 print("DIAG|updated", d["updated"], "dca", d.get("dca_updated"))
 out = []
@@ -15,7 +15,10 @@ for r in d["rows"]:
     div_ok = dy >= 1.5 or (dy >= 1 and g["dcagr"] >= 15)
     down = r.get("d200") is not None and r["d200"] < -15 and r.get("u50") is False
     pe_bad = r.get("peNeg") or (r.get("pe") is not None and r["pe"] > 30)
-    ok = div_ok and not down and not pe_bad and not (po is not None and po > 0.8) and (g.get("drv") or 0) >= 0.3
+    up = r.get("d200") is not None and r["d200"] > 0 and r.get("u50") is True
+    if up:
+        print("DIAG|uptrend", r["t"], "dy", dy, "div_ok", div_ok, "pe", r.get("pe"), "po", po, "drv", g.get("drv"))
+    ok = div_ok and up and not pe_bad and not (po is not None and po > 0.8) and (g.get("drv") or 0) >= 0.3
     if not ok and (g.get("drv") or 0) >= 0.3 and div_ok:
         print("DIAG|cut", r["t"], "down" if down else "", ("pe %s" % r.get("pe")) if pe_bad else "", "po" if (po is not None and po > 0.8) else "")
     if ok:
