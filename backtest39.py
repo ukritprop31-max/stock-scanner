@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 39: ชุด 🔥 บีบตัว — หลังสัญญาณ หุ้นขึ้นไปสูงสุดเท่าไหร่ภายใน 1 / 2 / 3 ปี (ซื้อราคาเปิดวันถัดไป)
+Backtest รอบ 39b: ชุด 💥 บีบก่อนเบรก (ตั้งซื้อปิดวันเบรก ภายใน 5 วัน) — เดิม 🔥 บีบตัว — หลังสัญญาณ หุ้นขึ้นไปสูงสุดเท่าไหร่ภายใน 1 / 2 / 3 ปี (ซื้อราคาเปิดวันถัดไป)
 นับ % ที่แตะ +100 / +200 / +300 / +500% · ค่ากลาง · ราคาตอนครบกำหนด · ตัวที่วิ่งแรงสุด
 บรรทัด "S|" "T|"
 """
@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 import scanner_core as C
+import backtest3 as B3
 from backtest import region, MARKETS
 
 HOR = {"1ปี": 250, "2ปี": 500, "3ปี": 750}
@@ -39,16 +40,18 @@ def main():
             tr = pd.concat([df["High"] - df["Low"], (df["High"] - pc).abs(), (df["Low"] - pc).abs()], axis=1).max(axis=1)
             a14 = tr.rolling(14).mean(); ap = (a14 / df["Close"] * 100).values
             sqz = (a14 < 0.8 * tr.rolling(50).mean()).fillna(False).values
-            rsima = ind["rsima"].values
+            hi250 = df["High"].rolling(250).max().values
             rg = region(t)
             busy = -1
-            for i in range(260, n - 1):
-                if not (rsima[i] > 60 and 3 <= ap[i] <= 5 and sqz[i]) or i <= busy:
+            for d, cb in B3.k2_days(df):
+                i = df.index.get_loc(d)
+                if i < 260 or i <= busy or not (sqz[max(0, i - 10):i].any() and h[i] >= hi250[i]):
+                    continue
+                f = next((k for k in range(i + 1, min(n, i + 6)) if l[k] <= cb), None)
+                if f is None:
                     continue
                 busy = i + 10
-                j = i + 1; px = o[j]
-                if not px > 0:
-                    continue
+                j = f; px = min(o[f], cb)
                 for hn, hz in HOR.items():
                     if j + hz > n:
                         continue
