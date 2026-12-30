@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 40: เพิ่มเงื่อนไข RSI รายเดือน ≥ 50 + RSI รายสัปดาห์ > 49 (เดือน/สัปดาห์ที่ปิดแล้ว) ให้ชุด 🔥 บีบตัว / 💥 บีบก่อนเบรก
+Backtest รอบ 40b (เทียบเป้า 10–100% ต่อเวลา ชุด 🔥): — เดิม รอบ 40: เพิ่มเงื่อนไข RSI รายเดือน ≥ 50 + RSI รายสัปดาห์ > 49 (เดือน/สัปดาห์ที่ปิดแล้ว) ให้ชุด 🔥 บีบตัว / 💥 บีบก่อนเบรก
 วัด: เป้า +10%/−10% (60 วัน) · ชุด 💥 +10%/−15% · เป้า +50% ตัด −25% (1 ปี) · ภายใน 3 ปี: แตะ +100%, ค่ากลางสูงสุด, ครบ 3 ปี, ย่อลึก
 บรรทัด "S|"
 """
@@ -30,16 +30,21 @@ def trade(j, px, o, h, l, c, up, dn, hor, lim):
     for k in range(j, j + hor):
         if stop is not None:
             if k > j and o[k] <= stop:
-                return o[k] / px - 1
+                return o[k] / px - 1, k - j + 1, False
             if l[k] <= stop:
-                return -dn
+                return -dn, k - j + 1, False
         if lim and k == j:
             continue
         if k > j and o[k] >= tgt:
-            return o[k] / px - 1
+            return o[k] / px - 1, k - j + 1, True
         if h[k] >= tgt:
-            return up
-    return c[j + hor - 1] / px - 1
+            return up, k - j + 1, True
+    return c[j + hor - 1] / px - 1, hor, False
+
+
+PLANS = {"+10/−10 (60วัน)": (0.10, 0.10, 60), "+20/−10 (120วัน)": (0.20, 0.10, 120), "+20/−15 (120วัน)": (0.20, 0.15, 120),
+         "+30/−15 (250วัน)": (0.30, 0.15, 250), "+30/−20 (250วัน)": (0.30, 0.20, 250), "+50/−25 (250วัน)": (0.50, 0.25, 250),
+         "+100/−35 (500วัน)": (1.00, 0.35, 500)}
 
 
 def main():
@@ -93,15 +98,9 @@ def main():
             for name, i, j, px, lim in sig:
                 if not px > 0 or np.isnan(mr[i]) or np.isnan(wr[i]):
                     continue
-                rec = {
-                    "s10": trade(j, px, o, h, l, c, 0.10, 0.10, 60, lim),
-                    "s1015": trade(j, px, o, h, l, c, 0.10, 0.15, 60, lim),
-                    "l50": trade(j, px, o, h, l, c, 0.50, 0.25, 250, lim),
-                }
-                if j + 750 <= n:
-                    rec["mx3"] = h[j:j + 750].max() / px - 1
-                    rec["end3"] = c[j + 749] / px - 1
-                    rec["dip3"] = l[j:j + 750].min() / px - 1
+                if name != "S":
+                    continue
+                rec = {pn: trade(j, px, o, h, l, c, up, dn, hz, lim) for pn, (up, dn, hz) in PLANS.items()}
                 for fl, keep in (("ไม่กรอง", True), ("RSI เดือน≥50 + สัปดาห์>49", bool(ok[i])), ("ไม่ผ่านเงื่อนไขนี้", not bool(ok[i]))):
                     if keep:
                         for g in ("ทั้งหมด", rg):
@@ -109,17 +108,15 @@ def main():
         except Exception as e:
             print("ข้าม", t, e)
     for (name, fl, g), lst in sorted(acc.items()):
-        def w(k):
-            x = np.array([r[k] for r in lst if r.get(k) is not None])
-            return (len(x), round(float((x > 0).mean() * 100), 1), round(float(x.mean() * 100), 2)) if len(x) else (0, None, None)
-        x3 = [r for r in lst if "mx3" in r]
-        mx = np.array([r["mx3"] for r in x3]) * 100; en = np.array([r["end3"] for r in x3]) * 100; dp = np.array([r["dip3"] for r in x3]) * 100
-        out = {"set": name, "f": fl, "reg": g, "s10": w("s10"), "s1015": w("s1015"), "l50": w("l50"), "n3": len(x3)}
-        if len(x3):
-            out.update({"ge100": round(float((mx >= 100).mean() * 100), 1), "ge300": round(float((mx >= 300).mean() * 100), 1),
-                        "mx_med": round(float(np.median(mx))), "end_med": round(float(np.median(en))), "end_pos": round(float((en > 0).mean() * 100), 1),
-                        "dip_med": round(float(np.median(dp)))})
-        print("S|" + json.dumps(out, ensure_ascii=False))
+        for pn in PLANS:
+            x = [r[pn] for r in lst if r.get(pn) is not None]
+            if not x:
+                continue
+            ret = np.array([a[0] for a in x]) * 100; d = np.array([a[1] for a in x]); hit = np.array([a[2] for a in x])
+            print("S|" + json.dumps({"f": fl, "reg": g, "plan": pn, "n": len(x), "hit": round(float(hit.mean() * 100), 1),
+                                     "plus": round(float((ret > 0).mean() * 100), 1), "avg": round(float(ret.mean()), 2),
+                                     "days": round(float(d.mean()), 1), "per_month": round(float(ret.mean() / d.mean() * 21), 2),
+                                     "worst": round(float(ret.min()), 1)}, ensure_ascii=False))
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
 
 
