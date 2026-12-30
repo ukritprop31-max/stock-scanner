@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Backtest รอบ 41: จำลองพอร์ตจริง 3 ปี (หุ้นสหรัฐฯ) — เป้าพอร์ต +360% ใน 3 ปีทำได้ไหม
+Backtest รอบ 41b: จำลองพอร์ต 1 ปี / 2 ปี (เริ่มทุกเดือน) — เดิม 3 ปี (หุ้นสหรัฐฯ) — เป้าพอร์ต +360% ใน 3 ปีทำได้ไหม
 แบ่งเงิน 3 หรือ 5 ไม้ (ไม้ละ = มูลค่าพอร์ตตอนเข้า / จำนวนไม้) · ทบต้น · ค่าคอม+ส่วนต่าง 0.3% ต่อรอบซื้อขาย
 แผน: 🔥 บีบตัว (+RSI เดือน≥50, สัปดาห์>49) ด้วยเป้า/ตัดต่าง ๆ · MIX = ทุกชุดตามกติกามาตรฐาน (ลำดับ 🏆 > 💥 > 🔥 > ⭐)
 เริ่มพอร์ตทุก 3 เดือน (ม.ค. 2560 – ธ.ค. 2566) · เลือกสัญญาณวันละตัวตาม RSI-MA สูงสุด · ไม่ถือหุ้นซ้ำตัวเดิมพร้อมกัน
@@ -144,22 +144,26 @@ def main():
         eq = cash + sum(p["sh"] * (P[t][3][k1 - 1] if not np.isnan(P[t][3][k1 - 1]) else p["px"]) for t, p in pos.items())
         return eq - 1, mdd, trades, wins
 
-    starts = [cal.searchsorted(pd.Timestamp(y, m, 1)) for y in range(2017, 2024) for m in (1, 4, 7, 10)]
-    for slots in (3, 5):
+    starts = [cal.searchsorted(pd.Timestamp(y, m, 1)) for y in range(2017, 2026) for m in range(1, 13)]
+    for yrs, L in ((1, 252), (2, 504)):
+      for slots in (3,):
         for plan in PLANS:
             res = []
             for k0 in starts:
-                k1 = k0 + 756
+                k1 = k0 + L
                 if k1 > len(cal):
                     continue
                 res.append(run(plan, slots, k0, k1))
             r = np.array([x[0] for x in res]) * 100; dd = np.array([x[1] for x in res]) * 100
             tr = sum(x[2] for x in res); wn = sum(x[3] for x in res)
-            print("S|" + json.dumps({"slots": slots, "plan": plan, "windows": len(r), "med": round(float(np.median(r))),
+            ann = ((1 + r / 100) ** (1 / yrs) - 1) * 100
+            print("S|" + json.dumps({"yrs": yrs, "ann_ge70": round(float((ann >= 70).mean() * 100), 1), "ann_ge100": round(float((ann >= 100).mean() * 100), 1),
+                                     "ann_ge30": round(float((ann >= 30).mean() * 100), 1), "ann_med": round(float(np.median(ann)), 1),
+                                     "slots": slots, "plan": plan, "windows": len(r), "med": round(float(np.median(r))),
                                      "p25": round(float(np.percentile(r, 25))), "p75": round(float(np.percentile(r, 75))),
                                      "min": round(float(r.min())), "max": round(float(r.max())), "ge360": round(float((r >= 360).mean() * 100), 1),
                                      "ge100": round(float((r >= 100).mean() * 100), 1), "neg": round(float((r < 0).mean() * 100), 1),
-                                     "cagr_med": round(float(((1 + np.median(r) / 100) ** (1 / 3) - 1) * 100), 1),
+                                     
                                      "mdd_med": round(float(np.median(dd))), "mdd_worst": round(float(dd.min())),
                                      "trades_per_yr": round(tr / len(r) / 3, 1), "win": round(wn / max(tr, 1) * 100, 1)}, ensure_ascii=False))
     # เทียบ: ถือ S&P 500 (SPY ไม่มีใน universe → ใช้ค่าเฉลี่ยหุ้นทั้งหมดแบบเท่ากัน)
