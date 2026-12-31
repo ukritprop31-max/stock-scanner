@@ -155,26 +155,26 @@ def main():
                 eqs[cal[k].year] = cash + sum(p["sh"] * (P[t][3][k] if not np.isnan(P[t][3][k]) else p["px"]) for t, p in pos.items())
         prev, yr = 1.0, {}
         for y in years:
-            yr[y] = round((eqs[y] / prev - 1) * 100, 1); prev = eqs[y]
+            yr[str(int(y))] = round(float((eqs[y] / prev - 1) * 100), 1); prev = eqs[y]
         e21, e26 = eqs[2021], eqs[years[-1]]
         cagr_tr = (e21 ** (1 / 5) - 1) * 100
         cagr_te = ((e26 / e21) ** (1 / (len(years) - 5)) - 1) * 100
         cagr = (e26 ** (1 / len(years)) - 1) * 100
         return {"set": setname, "slots": slots, "exit": exitm, "regime": regime, "cagr": round(cagr, 1), "cagr_tr": round(cagr_tr, 1),
-                "cagr_te": round(cagr_te, 1), "years70": sum(v >= 70 for v in yr.values()), "years_neg": sum(v < 0 for v in yr.values()),
+                "cagr_te": round(cagr_te, 1), "years70": int(sum(v >= 70 for v in yr.values())), "years_neg": int(sum(v < 0 for v in yr.values())),
                 "worst_year": min(yr.values()), "best_year": max(yr.values()), "yr": yr, "trades_yr": round(trades / len(years), 1),
-                "win": round(wins / max(trades, 1) * 100, 1)}
+                "win": round(float(wins) / max(trades, 1) * 100, 1)}
 
     res = []
     for setname, slots, exitm, regime in product(SETS, (1, 2, 3), EXITS, (False, True)):
         res.append(run(setname, slots, exitm, regime))
     print(f"จำลอง {len(res)} แบบ ({time.time() - t0:.0f}s)")
     for r in sorted(res, key=lambda r: -r["cagr_tr"])[:15]:
-        print("S|" + json.dumps(dict(r, tag="top_train"), ensure_ascii=False))
+        print("S|" + json.dumps(dict(r, tag="top_train"), ensure_ascii=False, default=float))
     for r in sorted(res, key=lambda r: -min(r["cagr_tr"], r["cagr_te"]))[:15]:
-        print("S|" + json.dumps(dict(r, tag="top_both"), ensure_ascii=False))
+        print("S|" + json.dumps(dict(r, tag="top_both"), ensure_ascii=False, default=float))
     for r in sorted(res, key=lambda r: (-r["years70"], -r["cagr"]))[:8]:
-        print("S|" + json.dumps(dict(r, tag="most70"), ensure_ascii=False))
+        print("S|" + json.dumps(dict(r, tag="most70"), ensure_ascii=False, default=float))
     print(f"เสร็จ ({time.time() - t0:.0f}s)")
 
 
