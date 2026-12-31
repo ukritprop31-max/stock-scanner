@@ -2,26 +2,6 @@
 "date": "2026-12-31",
 "picks": [
 {
-"t": "PLTR",
-"sets": [
-"S"
-],
-"fok": true,
-"nm": "Palantir Technologies Inc.",
-"dr": [
-"PLTR01",
-"PLTR03",
-"PLTR06",
-"PLTR23",
-"PLTR80"
-],
-"sec": null,
-"ind": null,
-"rg": 0.959,
-"val": 3604.0,
-"st": null
-},
-{
 "t": "ANET",
 "sets": [
 "S"
@@ -32,11 +12,11 @@
 "ANET23",
 "ANET80"
 ],
-"sec": null,
-"ind": null,
+"sec": "Technology",
+"ind": "Computer Hardware",
 "rg": 0.585,
-"val": 1533.4,
-"st": null
+"val": 1535.0,
+"st": "2026-12-31"
 },
 {
 "t": "300454.SZ",
@@ -50,7 +30,7 @@
 "ind": "Software - Infrastructure",
 "rg": 0.314,
 "val": 2935.2,
-"st": null
+"st": "2026-12-31"
 },
 {
 "t": "CVNA",
@@ -60,11 +40,11 @@
 "fok": true,
 "nm": null,
 "dr": null,
-"sec": null,
-"ind": null,
+"sec": "Consumer Cyclical",
+"ind": "Auto & Truck Dealerships",
 "rg": 0.424,
-"val": 525.5,
-"st": null
+"val": 525.3,
+"st": "2026-12-31"
 },
 {
 "t": "TLN",
@@ -74,11 +54,11 @@
 "fok": true,
 "nm": null,
 "dr": null,
-"sec": null,
-"ind": null,
+"sec": "Utilities",
+"ind": "Utilities - Independent Power Producers",
 "rg": 0.961,
-"val": 367.7,
-"st": null
+"val": 367.0,
+"st": "2026-12-31"
 },
 {
 "t": "P",
@@ -88,11 +68,11 @@
 "fok": true,
 "nm": null,
 "dr": null,
-"sec": null,
-"ind": null,
+"sec": "Technology",
+"ind": "Computer Hardware",
 "rg": 0.514,
-"val": 324.4,
-"st": null
+"val": 323.4,
+"st": "2026-12-31"
 },
 {
 "t": "CSCO",
@@ -104,11 +84,31 @@
 "dr": [
 "CSCO06"
 ],
-"sec": null,
-"ind": null,
+"sec": "Technology",
+"ind": "Communication Equipment",
 "rg": 0.244,
-"val": 4119.5,
+"val": 4125.4,
 "st": null
+},
+{
+"t": "PLTR",
+"sets": [
+"S"
+],
+"fok": false,
+"nm": "Palantir Technologies Inc.",
+"dr": [
+"PLTR01",
+"PLTR03",
+"PLTR06",
+"PLTR23",
+"PLTR80"
+],
+"sec": "Technology",
+"ind": "Software - Infrastructure",
+"rg": 0.959,
+"val": 3610.7,
+"st": "2026-12-31"
 },
 {
 "t": "ZS",
@@ -120,10 +120,10 @@
 "dr": [
 "ZS03"
 ],
-"sec": null,
-"ind": null,
+"sec": "Technology",
+"ind": "Software - Infrastructure",
 "rg": 0.205,
-"val": 592.4,
+"val": 599.1,
 "st": null
 },
 {
@@ -149,10 +149,10 @@
 "fok": false,
 "nm": null,
 "dr": null,
-"sec": null,
-"ind": null,
+"sec": "Technology",
+"ind": "Software - Infrastructure",
 "rg": 0.124,
-"val": 808.5,
+"val": 811.6,
 "st": null
 }
 ]
