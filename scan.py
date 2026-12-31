@@ -70,6 +70,24 @@ def fund_check(t, fd):
     return not why, why
 
 
+def dca_ok(r):
+    """พอร์ตจาก passD ใน index.html: 🌱 DCA ปันผลโต"""
+    dg = r.get("dg")
+    if not dg:
+        return False
+    dy = r.get("dy") or 0
+    if not (dy >= 1.5 or (dy >= 1 and (dg.get("dcagr") or 0) >= 15)):
+        return False
+    if not ((r.get("d200") or -1) > 0 and r.get("u50") is True):
+        return False
+    if r.get("peNeg") or (r.get("pe") is not None and r["pe"] > 30):
+        return False
+    po = (r.get("fd") or {}).get("po")
+    if po is not None and po > 0.8:
+        return False
+    return (dg.get("drv") or 0) >= 0.3
+
+
 def sets_of(r):
     """พอร์ตจากเงื่อนไขชุดในหน้าเว็บ (ต้องตรงกับ passW/passN/passQ/passS/passB ใน index.html)"""
     g = lambda k: r.get(k)
@@ -302,6 +320,7 @@ def main():
     rr = load_rr()
     dca = load_dca()
     story = (load_story() or {}).get("stocks", {})
+    dstory = (load_story() or {}).get("dca", {})
     # รายชั่วโมง: เฉพาะกลุ่มที่ใช้หาจังหวะเข้า (หุ้นธีม, SET100, หุ้นแม่ DR ไทย, Nasdaq-100)
     HOURLY_MKTS = {"theme", "set100", "thai", "thai_dr", "nasdaq100"}
     hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS], period="730d")
@@ -374,6 +393,8 @@ def main():
                 rows[-1]["fwhy"] = fwhy
             if t in story:
                 rows[-1]["st"] = story[t]
+            if t in dstory:
+                rows[-1]["sd"] = dstory[t]
             if t in C.NAMES:
                 rows[-1]["nm"] = C.NAMES[t]
             if t in dr_map:
@@ -446,8 +467,13 @@ def main():
                           "sec": fd.get("sec"), "ind": fd.get("ind"), "rg": fd.get("rg"), "val": r.get("val"),
                           "st": (r.get("st") or {}).get("d")})
     picks.sort(key=lambda x: (x["fok"] is not True, not x["dr"], -(x["val"] or 0)))
+    dca_p = [{"t": r["t"], "nm": r.get("nm"), "dr": (r.get("dg") or {}).get("drb"), "dy": r.get("dy"),
+              "dcagr": (r.get("dg") or {}).get("dcagr"), "pe": r.get("pe"), "sd": (r.get("sd") or {}).get("d")}
+             for r in rows if dca_ok(r)]
     with open(PICKS_FILE, "w", encoding="utf-8") as f:
-        json.dump({"date": max((r["date"] for r in rows), default=None), "picks": picks}, f, ensure_ascii=False, indent=0)
+        json.dump({"date": max((r["date"] for r in rows), default=None), "picks": picks, "dca": dca_p},
+                  f, ensure_ascii=False, indent=0)
+    print(f"🌱 DCA ผ่าน {len(dca_p)} ตัว: " + ", ".join(x["t"] for x in dca_p))
     print(f"🌟 ตัวเลขผ่าน {sum(1 for r in rows if r.get('fok'))} ตัว · ผ่านชุดวันนี้ {len(picks)} ตัว "
           f"(ตัวเลขผ่าน {sum(1 for x in picks if x['fok'])} · วิเคราะห์เรื่องแล้ว {sum(1 for x in picks if x['st'])})")
 

@@ -283,6 +283,12 @@ const starChip = o => o.fok !== true ? "" : !o.st ? '<span class="chip st2">📊
   : o.st.v === "pass" ? '<span class="chip st1">🌟 มีอนาคต</span>' : o.st.v === "near" ? '<span class="chip st3">🟡 เกือบมีอนาคต</span>' : "";
 const pct = (v, d = 0) => v == null ? "–" : (v >= 0 ? "+" : "") + fmt(v * 100, d) + "%";
 const bigN = (v, cur) => v == null ? "" : (cur === "USD" ? "$" : "") + (v >= 1e12 ? fmt(v / 1e12, 2) + " ล้านล้าน" : fmt(v / 1e9, 1) + "B") + (cur && cur !== "USD" ? " " + cur : "");
+const sdRank = o => !o.sd ? 1 : o.sd.v === "pass" ? 3 : o.sd.v === "near" ? 2 : 0;
+const sdChip = o => !o.sd ? "" : o.sd.v === "pass" ? '<span class="chip st1">🛡️ ปันผลมั่นคง</span>'
+  : o.sd.v === "near" ? '<span class="chip st3">🟡 ปันผลพอใช้ มีจุดต้องระวัง</span>' : '<span class="chip st3">⚠️ ปันผลเสี่ยง</span>';
+const sdBox = o => !o.sd ? (passD(o) ? `<div class="fbox mut">🛡️ ความมั่นคงของปันผล: รอวิเคราะห์ (ทำให้อัตโนมัติทุกเช้าวันทำการ)</div>` : "")
+  : `<div class="fbox">🛡️ <b>ความมั่นคงของปันผล</b> (${o.sd.v === "pass" ? "ผ่าน" : o.sd.v === "near" ? "พอใช้" : "เสี่ยง"} · วิเคราะห์ ${o.sd.d}): ${o.sd.s}`
+    + (o.sd.r ? `<br>⚠️ ความเสี่ยง: ${o.sd.r}` : "") + (o.sd.q ? ` <span class="mut">· งบ ${o.sd.q}</span>` : "") + `</div>`;
 const fBox = o => { const f = o.fd; if (!f && !o.st) return "";
   const parts = [];
   if (f) {
@@ -495,7 +501,7 @@ const holdBtn = o => `<button type="button" class="hold${isHeld(o.t) ? " on" : "
 
 function render() {
   const r = [...rows].sort((a, b) => {
-    if (MODE === "d") return dScore(b) - dScore(a);      // DCA: เรียงตามคะแนนปันผล/การเติบโต
+    if (MODE === "d") return sdRank(b) - sdRank(a) || dScore(b) - dScore(a);   // DCA: ปันผลมั่นคงก่อน แล้วเรียงตามคะแนนปันผล/การเติบโต
     const wa = winScore(a), wb = winScore(b);
     if (wa !== wb) return wb - wa;                       // ชุดที่ % ชนะสูงกว่าขึ้นก่อน
     const sa = starRank(a), sb = starRank(b);
@@ -512,9 +518,9 @@ function render() {
     : `<tr><td colspan="9" class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b>${ctyTag(o.t)}${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${MODE === "d" || !winScore(o) ? dBox(o) : ""}${w5Box(o)}${nBox(o)}${qBox(o)}${sqBox(o)}${bkBox(o)}${whyNot(o)}${MODE === "d" ? "" : fBox(o)}${pairHtml(o)}${drBox(o)}
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${MODE === "d" || !winScore(o) ? dBox(o) + sdBox(o) : ""}${w5Box(o)}${nBox(o)}${qBox(o)}${sqBox(o)}${bkBox(o)}${whyNot(o)}${MODE === "d" ? "" : fBox(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
-      ${starChip(o)}${setChips(o)}${dChip(o)}${newTag(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
+      ${starChip(o)}${setChips(o)}${dChip(o)}${MODE === "d" ? sdChip(o) : ""}${newTag(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ATR ${fmt(o.atr, 1)}%</span>
       <span class="chip">EMA800 ${o.d800 == null ? "–" : (o.d800 >= 0 ? "+" : "") + fmt(o.d800, 0) + "%"}</span>${shotChip(o)}
     </div></div>`).join("") : `<div class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</div>`;
