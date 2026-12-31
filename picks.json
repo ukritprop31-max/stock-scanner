@@ -15,7 +15,7 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.585,
-"val": 1532.9,
+"val": 1539.5,
 "st": "2026-12-31"
 },
 {
@@ -29,8 +29,22 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.314,
-"val": 2935.2,
+"val": 2419.3,
 "st": "2026-12-31"
+},
+{
+"t": "601100.SS",
+"sets": [
+"B"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": "Industrials",
+"ind": "Specialty Industrial Machinery",
+"rg": 0.298,
+"val": 1203.3,
+"st": null
 },
 {
 "t": "CVNA",
@@ -43,21 +57,7 @@
 "sec": "Consumer Cyclical",
 "ind": "Auto & Truck Dealerships",
 "rg": 0.424,
-"val": 526.7,
-"st": "2026-12-31"
-},
-{
-"t": "TLN",
-"sets": [
-"S"
-],
-"fok": true,
-"nm": null,
-"dr": null,
-"sec": "Utilities",
-"ind": "Utilities - Independent Power Producers",
-"rg": 0.961,
-"val": 367.7,
+"val": 534.2,
 "st": "2026-12-31"
 },
 {
@@ -71,8 +71,22 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.514,
-"val": 323.1,
+"val": 321.7,
 "st": "2026-12-31"
+},
+{
+"t": "LOAR",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": "Industrials",
+"ind": "Aerospace & Defense",
+"rg": 0.39,
+"val": 63.0,
+"st": null
 },
 {
 "t": "CSCO",
@@ -87,43 +101,7 @@
 "sec": "Technology",
 "ind": "Communication Equipment",
 "rg": 0.244,
-"val": 4069.8,
-"st": null
-},
-{
-"t": "PLTR",
-"sets": [
-"S"
-],
-"fok": false,
-"nm": "Palantir Technologies Inc.",
-"dr": [
-"PLTR01",
-"PLTR03",
-"PLTR06",
-"PLTR23",
-"PLTR80"
-],
-"sec": "Technology",
-"ind": "Software - Infrastructure",
-"rg": 0.959,
-"val": 3589.9,
-"st": "2026-12-31"
-},
-{
-"t": "ZS",
-"sets": [
-"S"
-],
-"fok": false,
-"nm": "Zscaler, Inc.",
-"dr": [
-"ZS03"
-],
-"sec": "Technology",
-"ind": "Software - Infrastructure",
-"rg": 0.205,
-"val": 589.1,
+"val": 4079.4,
 "st": null
 },
 {
@@ -152,7 +130,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.124,
-"val": 804.8,
+"val": 810.1,
 "st": null
 }
 ],
@@ -161,7 +139,7 @@
 "t": "IBM",
 "nm": "International Business Machines Corporation",
 "dr": "IBM23",
-"dy": 2.42,
+"dy": 2.43,
 "dcagr": 1.5,
 "pe": 23.8,
 "sd": "2026-12-31"
@@ -170,9 +148,9 @@
 "t": "AMGN",
 "nm": "Amgen Inc.",
 "dr": "AMGN06",
-"dy": 2.24,
+"dy": 2.25,
 "dcagr": 8.6,
-"pe": 27.3,
+"pe": 27.2,
 "sd": "2026-12-31"
 },
 {
