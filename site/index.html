@@ -130,6 +130,11 @@
   .setcard b{font-size:14px}
   .chip.sw{background:#e8eaf6;color:#283593;font-weight:600}
   .chip.sd{background:#f1f8e9;color:#33691e;font-weight:600}
+  .chip.st1{background:#fff8e1;color:#8d6e00;font-weight:700;border:1px solid #ffe082}
+  .chip.st2{background:#f3f4f6;color:#555;font-weight:600}
+  .chip.st3{background:#fff3e0;color:#e65100;font-weight:600}
+  .fbox{margin-top:6px;font-size:12.5px;background:#fffdf5;border:1px solid #f3e7b3;border-radius:8px;padding:5px 8px;line-height:1.55}
+  .starbar{margin:6px 0 2px;font-size:14px}
   .dbox{margin-top:6px;font-size:12.5px;background:#f1f8e9;border-radius:8px;padding:5px 8px;line-height:1.55}
   .modes button.dca{border-color:#aed581;color:#33691e}
   .modes button.dca.on{background:#558b2f;border-color:#558b2f;color:#fff}
@@ -164,6 +169,7 @@
       <button type="button" data-m="b">⑤ ⭐ เบรกเอาต์ · ชนะ 60–66%</button>
       <button type="button" data-m="d" class="dca">🌱 DCA ปันผลโต (DR)</button>
     </div>
+    <label class="starbar"><input type="checkbox" id="starOnly"> 🌟 แสดงเฉพาะหุ้นมีอนาคต (งบโต + เรื่องธุรกิจผ่าน)</label>
     <div class="setcard dcacard"><b>🌱 DCA ปันผลโต (DR)</b> — สำหรับสะสมรายเดือนระยะยาว <u>ไม่ใช่สัญญาณซื้อขาย</u> · หุ้นแม่ของ DR ไทยที่<br>
       ปันผลต่อหุ้น<b>ไม่ลดเลย 6 ปีติด</b> + <b>ยอดขายโตทุกปี</b> (งบ 3–4 ปีล่าสุด) + ปันผลตอนนี้ <b>≥ 1.5%/ปี</b> (หรือ ≥ 1% ถ้าปันผลโต ≥ 15%/ปี) + จ่ายปันผลไม่เกิน 80% ของกำไร + <b>P/E ไม่เกิน 30 เท่า</b> + <b>แนวโน้มแข็ง</b> (ราคาเหนือ EMA200 และ EMA50 เหนือ EMA200) + <b>DR มูลค่าซื้อขายเฉลี่ย 20 วัน ≥ 0.3 ล้านบาท/วัน</b> (✅ ≥ 1 ล้าน = สภาพคล่องดี)<br>
       <span class="mut">DCA เดือนละเท่า ๆ กัน 5–10 ตัวหลายกลุ่ม · นำปันผลไปซื้อเพิ่ม · ธุรกิจโตไม่ได้แปลว่าราคาจะขึ้น ถ้าหุ้นแพงหรือตลาดเลิกชอบ ราคาลงได้นานหลายปี · ทบทวนปีละครั้ง ถ้าลดปันผลหรือยอดขายหด 2 ปีติดค่อยเปลี่ยนตัว · รายชื่อตรวจใหม่ทุกสัปดาห์<span id="dcaUpd"></span></span></div>
@@ -270,6 +276,32 @@ const passQ = r => r.bk != null && r.bk < 5 && r.bkc > 0 && !!r.bksq && !!r.bknh
 const passB = r => r.bk != null && r.bk < 5 && r.bkc > 0 && r.atr >= 2.5 && shotD(r)        // ⭐ เบรกเอาต์
   && !(r.c != null && (1 - r.c / r.bkc) * 100 > 8);
 
+// ---------- 🌟 หุ้นมีอนาคต: ตัวเลขบริษัท (อัตโนมัติ) + เรื่องของธุรกิจ (วิเคราะห์โดย Claude) ----------
+const starOk = o => o.fok === true && !(o.st && o.st.v === "fail");
+const starRank = o => o.fok !== true ? 0 : !o.st ? 2 : o.st.v === "pass" ? 3 : o.st.v === "near" ? 1 : 0;
+const starChip = o => o.fok !== true ? "" : !o.st ? '<span class="chip st2">📊 งบผ่าน · รอวิเคราะห์เรื่อง</span>'
+  : o.st.v === "pass" ? '<span class="chip st1">🌟 มีอนาคต</span>' : o.st.v === "near" ? '<span class="chip st3">🟡 เกือบมีอนาคต</span>' : "";
+const pct = (v, d = 0) => v == null ? "–" : (v >= 0 ? "+" : "") + fmt(v * 100, d) + "%";
+const bigN = (v, cur) => v == null ? "" : (cur === "USD" ? "$" : "") + (v >= 1e12 ? fmt(v / 1e12, 2) + " ล้านล้าน" : fmt(v / 1e9, 1) + "B") + (cur && cur !== "USD" ? " " + cur : "");
+const fBox = o => { const f = o.fd; if (!f && !o.st) return "";
+  const parts = [];
+  if (f) {
+    if (f.rg != null) parts.push(`ยอดขาย <b>${pct(f.rg)}</b>`);
+    if (f.ng != null) parts.push(`กำไร ${pct(f.ng)}`);
+    if (f.fcf != null) parts.push(`กระแสเงินสดอิสระ ${f.fcf > 0 ? "บวก ✓" : "ติดลบ ✗"}`);
+    if (f.gm != null) parts.push(`กำไรขั้นต้น ${fmt(f.gm * 100, 0)}%`);
+    if (f.mc) parts.push(`มูลค่า ${bigN(f.mc, f.cur)}`);
+    if (f.fpe) parts.push(`P/E ล่วงหน้า ${fmt(f.fpe, 1)}`);
+    if (f.ind) parts.push(`<span class="mut">${f.ind}</span>`);
+  }
+  let h = `<div class="fbox">📊 งบล่าสุด (เทียบไตรมาสเดียวกันปีก่อน): ${parts.join(" · ") || "ไม่มีข้อมูล"}`;
+  if (o.fok === true) h += `<br>✅ ตัวเลขผ่าน: ยอดขายโต ≥ 25% · เงินสดอิสระเป็นบวก · ไม่ใช่ธุรกิจโภคภัณฑ์`;
+  else if (o.fwhy) h += `<br><span class="mut">ตัวเลขยังไม่ผ่าน: ${o.fwhy.join(" · ")}</span>`;
+  if (o.st) h += `<br>🧭 <b>เรื่องของธุรกิจ</b> (${o.st.v === "pass" ? "ผ่าน" : o.st.v === "near" ? "เกือบผ่าน" : "ไม่ผ่าน"} · วิเคราะห์ ${o.st.d}): ${o.st.s}`
+    + (o.st.r ? `<br>⚠️ ความเสี่ยง: ${o.st.r}` : "") + (o.st.q ? ` <span class="mut">· งบ ${o.st.q}</span>` : "");
+  else if (o.fok === true) h += `<br><span class="mut">🧭 เรื่องของธุรกิจ: รอวิเคราะห์ (ทำให้อัตโนมัติทุกเช้าวันทำการ)</span>`;
+  return h + `</div>`; };
+
 async function load() {
   try {
     DATA = await (await fetch("data/scan.json", {cache: "no-cache"})).json();
@@ -280,6 +312,7 @@ async function load() {
   $("errs").innerHTML = (DATA.errors || []).map(e => "• " + e).join("<br>");
   const info = [...(DATA.info || [])];
   if (DATA.dr_updated) info.push(`รายชื่อ DR ไทยอัปเดตล่าสุด ${DATA.dr_updated}`);
+  if (DATA.story_updated) info.push(`🧭 วิเคราะห์เรื่องของธุรกิจ (🌟) ล่าสุด ${DATA.story_updated}`);
   if (DATA.dca_updated) { info.push(`รายชื่อ 🌱 DCA ปันผลโต ตรวจล่าสุด ${DATA.dca_updated}`); $("dcaUpd").textContent = ` (ล่าสุด ${DATA.dca_updated})`; }
   $("info").innerHTML = info.map(e => "• " + e).join("<br>");
   $("reg").innerHTML = Object.entries(DATA.regime || {}).map(([k, x]) =>
@@ -295,6 +328,7 @@ async function load() {
   }
   if (store.get("cfgS") !== 3) { store.set("cfgS", 3); saved.mode = "all"; }   // เพิ่มชุดใหม่ → เปิดดูทุกชุดครั้งแรก
   if ("drOnly" in saved) $("drOnly").checked = saved.drOnly;
+  if ("starOnly" in saved) $("starOnly").checked = saved.starOnly;
   if ("minv" in saved) $("minv").value = saved.minv;
   setMode(saved.mode || "all", true);
   renderHold();
@@ -311,7 +345,7 @@ function setMode(m, quiet) {
 function apply() {
   if (!DATA) return;
   const unis = [...document.querySelectorAll("#unis input:checked")].map(x => x.value);
-  const o = {unis, known: Object.keys(DATA.markets), drOnly: $("drOnly").checked, minv: $("minv").value, mode: MODE};
+  const o = {unis, known: Object.keys(DATA.markets), drOnly: $("drOnly").checked, starOnly: $("starOnly").checked, minv: $("minv").value, mode: MODE};
   store.set("cloudSet", o);
   const q = $("q").value.trim().toUpperCase();
   let nW = 0, nB = 0, nS = 0, nQ = 0, nN = 0;
@@ -321,6 +355,7 @@ function apply() {
     if (MODE === "d") return passD(r);                    // DCA: ดูทุกหุ้นแม่ DR ไม่ขึ้นกับตลาดที่เลือก
     if (!r.m.some(m => unis.includes(m))) return false;
     if (o.drOnly && !allDr(r).length) return false;
+    if (o.starOnly && !starOk(r)) return false;
     if ((r.val || 0) < +o.minv) return false;
     const w = passW(r), b = passB(r), x = passS(r), y = passQ(r), z = passN(r);
     nW += w; nB += b; nS += x; nQ += y; nN += z;
@@ -453,7 +488,7 @@ function renderHold() {
         <span class="mut">เพิ่มเมื่อ ${h.d}</span>
         <button type="button" class="hdel" data-hd="${t}">✕ เอาออก</button></div>
       ${h.p ? `<div class="hmeta mut">จากต้นทุน: +5% ${fmt(h.p * 1.05)} · +10% ${fmt(h.p * 1.1)} · −10% ${fmt(h.p * 0.9)} · −15% ${fmt(h.p * 0.85)}</div>` : ""}
-      <div class="hst">${st.txt}</div>${r ? `<div class="chips">${setChips(r)}${shotChip(r)}</div>` : ""}</div>`;
+      <div class="hst">${st.txt}</div>${r ? `<div class="chips">${starChip(r)}${setChips(r)}${shotChip(r)}</div>${fBox(r)}` : ""}</div>`;
   }).join("") : `<div class="empty">ยังไม่มี — กด ☆ บนการ์ดหุ้นที่คุณถืออยู่</div>`;
 }
 const holdBtn = o => `<button type="button" class="hold${isHeld(o.t) ? " on" : ""}" data-h="${o.t}">${isHeld(o.t) ? "★ เล่นอยู่" : "☆ เล่นอยู่"}</button>`;
@@ -463,6 +498,8 @@ function render() {
     if (MODE === "d") return dScore(b) - dScore(a);      // DCA: เรียงตามคะแนนปันผล/การเติบโต
     const wa = winScore(a), wb = winScore(b);
     if (wa !== wb) return wb - wa;                       // ชุดที่ % ชนะสูงกว่าขึ้นก่อน
+    const sa = starRank(a), sb = starRank(b);
+    if (sa !== sb) return sb - sa;                       // 🌟 มีอนาคตขึ้นก่อน
     const pa = passW(a) + passB(a) + passS(a) + passQ(a) + passN(a), pb = passW(b) + passB(b) + passS(b) + passQ(b) + passN(b);
     if (pa !== pb) return pb - pa;                       // ผ่านหลายชุดขึ้นก่อน
     const x = a[sortK], y = b[sortK];
@@ -470,20 +507,20 @@ function render() {
     return (x > y ? 1 : x < y ? -1 : 0) * sortD;
   }).slice(0, 300);
   $("tb").innerHTML = r.length ? r.map(o => `<tr data-t="${o.t}">
-    <td>${holdBtn(o)} <b>${o.t}</b>${ctyTag(o.t)} ${setChips(o)}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
+    <td>${holdBtn(o)} <b>${o.t}</b>${ctyTag(o.t)} ${starChip(o)}${setChips(o)}${drTxt(o) ? `<div class="drs">${drTxt(o)}</div>` : ""}${pairHtml(o)}</td><td>${fmt(o.c)}</td><td>${pc(o.chg)}</td><td><b>${fmt(o.rsima)}</b></td><td>${fmt(o.rsi)}</td>
     <td>${fmt(o.atr, 1)}</td><td>${pc(o.d800)}</td><td>${fmt(o.val, 1)}</td><td style="text-align:left">${targetTxt(o)}</td></tr>`).join("")
     : `<tr><td colspan="9" class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</td></tr>`;
   $("cards").innerHTML = r.length ? r.map(o => `<div class="sc${o.f ? "" : " nochart"}" data-t="${o.t}">
     <div class="top"><b>${o.t}</b>${ctyTag(o.t)}${holdBtn(o)}<span class="px">${fmt(o.c)} ${pc(o.chg)}</span></div>
-    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${MODE === "d" || !winScore(o) ? dBox(o) : ""}${w5Box(o)}${nBox(o)}${qBox(o)}${sqBox(o)}${bkBox(o)}${whyNot(o)}${pairHtml(o)}${drBox(o)}
+    ${nmOf(o) ? `<div class="nm">${nmOf(o)}</div>` : ""}${isHeld(o.t) ? `<div class="hst ${exitState(o).cls}">${exitState(o).txt}</div>` : ""}${MODE === "d" || !winScore(o) ? dBox(o) : ""}${w5Box(o)}${nBox(o)}${qBox(o)}${sqBox(o)}${bkBox(o)}${whyNot(o)}${MODE === "d" ? "" : fBox(o)}${pairHtml(o)}${drBox(o)}
     <div class="chips">
-      ${setChips(o)}${dChip(o)}${newTag(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
+      ${starChip(o)}${setChips(o)}${dChip(o)}${newTag(o)}<span class="chip hl">RSI-MA ${fmt(o.rsima)}</span><span class="chip">RSI ${fmt(o.rsi)}</span>
       <span class="chip">ATR ${fmt(o.atr, 1)}%</span>
       <span class="chip">EMA800 ${o.d800 == null ? "–" : (o.d800 >= 0 ? "+" : "") + fmt(o.d800, 0) + "%"}</span>${shotChip(o)}
     </div></div>`).join("") : `<div class="empty">วันนี้ไม่มีหุ้นผ่าน — รอได้ ไม่ต้องฝืนเข้า</div>`;
 }
 
-document.querySelector("main").addEventListener("input", e => { if (e.target.closest("#setBox") || e.target.id === "q") apply(); });
+document.querySelector("main").addEventListener("input", e => { if (e.target.closest("#setBox") || e.target.id === "q" || e.target.id === "starOnly") apply(); });
 $("modes").onclick = e => { const b = e.target.closest("button[data-m]"); if (b) setMode(b.dataset.m); };
 document.querySelectorAll("th[data-k]").forEach(th => th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : -1; sortK = k; render(); });
 $("mSort").onchange = () => { sortK = $("mSort").value; sortD = sortK === "t" ? 1 : -1; render(); };
@@ -501,7 +538,7 @@ $("holdList").addEventListener("change", e => {
 });
 $("resetAll").onclick = () => {   // กลับค่ามาตรฐาน: ทั้ง 2 ชุด · ตลาดเริ่มต้น · มูลค่า ≥10 ล้าน (ไม่ลบรายการหุ้นที่เล่นอยู่)
   document.querySelectorAll("#unis input").forEach(x => x.checked = DEF.includes(x.value));
-  $("drOnly").checked = false; $("minv").value = "10"; $("q").value = "";
+  $("drOnly").checked = false; $("starOnly").checked = false; $("minv").value = "10"; $("q").value = "";
   sortK = "rsima"; sortD = -1; $("mSort").value = "rsima"; CHART_TF = "D"; setMode("all");
 };
 

@@ -38,6 +38,63 @@ def macd_days(ind):
     return n if above else -n
 
 
+# ---------------------------------------------------------------------------
+# 🌟 หุ้นมีอนาคต: ตัวเลขบริษัท (อัตโนมัติทุกรอบ) + ผลวิเคราะห์เรื่องของธุรกิจ (story.json)
+# ---------------------------------------------------------------------------
+STORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "story.json")
+PICKS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "picks.json")
+CYCLICAL = {"Energy", "Basic Materials"}     # โตตามราคาสินค้าโภคภัณฑ์ ไม่นับเป็นการเติบโตของธุรกิจ
+
+
+def load_story():
+    try:
+        with open(STORY_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def fund_check(t, fd):
+    """ตัวเลขผ่านเกณฑ์หุ้นมีอนาคตไหม -> (True/False/None ถ้าไม่มีข้อมูล, รายการเหตุผลที่ไม่ผ่าน)"""
+    if not fd or fd.get("rg") is None:
+        return None, ["ไม่มีข้อมูลงบ"]
+    why = []
+    if fd["rg"] < 0.25:
+        why.append("ยอดขายโตไม่ถึง 25%")
+    if fd.get("fcf") != 1:
+        why.append("กระแสเงินสดอิสระไม่เป็นบวก" if fd.get("fcf") == -1 else "ไม่มีข้อมูลกระแสเงินสด")
+    if fd.get("sec") in CYCLICAL:
+        why.append("ธุรกิจโตตามราคาสินค้าโภคภัณฑ์")
+    if "." not in t and fd.get("mc") and fd["mc"] >= 3e11:
+        why.append("บริษัทใหญ่เกิน $300B")
+    return not why, why
+
+
+def sets_of(r):
+    """พอร์ตจากเงื่อนไขชุดในหน้าเว็บ (ต้องตรงกับ passW/passN/passQ/passS/passB ใน index.html)"""
+    g = lambda k: r.get(k)
+    num = lambda k: g(k) if isinstance(g(k), (int, float)) else None
+    rsima, atr, rsi = num("rsima"), num("atr"), num("rsi")
+    atr35 = atr is not None and 3 <= atr <= 5
+    shot = rsi is not None and rsi > 50 and g("rib6") and (num("macd") or 0) > 0 and (num("msig") or 0) > 0
+    th = r["t"].endswith(".BK")
+    rs_ok = th or (num("rm") is not None and g("rm") >= 50 and num("rw") is not None and g("rw") > 49)
+    bk, bkc, c = num("bk"), num("bkc"), num("c")
+    bk_ok = bk is not None and bk < 5 and (bkc or 0) > 0 and not (c is not None and bkc and (1 - c / bkc) * 100 > 8)
+    out = []
+    if rsima is not None and rsima > 70 and shot and atr35:
+        out.append("W")
+    if g("nb") is not None and g("nb") < 800 and g("r3") and rsima is not None and rsima > 70 and atr35:
+        out.append("N")
+    if bk_ok and g("bksq") and g("bknh"):
+        out.append("Q")
+    if rsima is not None and rsima > 60 and atr35 and g("sqz") and rs_ok:
+        out.append("S")
+    if bk_ok and atr is not None and atr >= 2.5 and shot:
+        out.append("B")
+    return out
+
+
 def pe_fields(rec, close):
     """P/E จากกำไรต่อหุ้นที่เก็บไว้ + ข้อมูลพื้นฐานสำหรับคะแนนถือยาว (fd)"""
     if not rec:
@@ -244,6 +301,7 @@ def main():
     pe_cache = C.refresh_pe(list(data.keys()))
     rr = load_rr()
     dca = load_dca()
+    story = (load_story() or {}).get("stocks", {})
     # รายชั่วโมง: เฉพาะกลุ่มที่ใช้หาจังหวะเข้า (หุ้นธีม, SET100, หุ้นแม่ DR ไทย, Nasdaq-100)
     HOURLY_MKTS = {"theme", "set100", "thai", "thai_dr", "nasdaq100"}
     hourly = C.download_hourly([t for t in data if set(markets.get(t, [])) & HOURLY_MKTS], period="730d")
@@ -310,6 +368,12 @@ def main():
                 "r30_m": months(today, r30), "rmin": rmin, "date": today.strftime("%Y-%m-%d"),
                 "f": safe if has_chart else None,
             })
+            fok, fwhy = fund_check(t, rows[-1].get("fd"))
+            rows[-1]["fok"] = fok
+            if fwhy and fok is False:
+                rows[-1]["fwhy"] = fwhy
+            if t in story:
+                rows[-1]["st"] = story[t]
             if t in C.NAMES:
                 rows[-1]["nm"] = C.NAMES[t]
             if t in dr_map:
@@ -372,13 +436,28 @@ def main():
     print(f"BREAKOUT (ทะลุ High 20 วัน + วอลุ่ม 1.5x + สัปดาห์ขึ้น + ATR≥2.5% ภายใน 5 วัน): {len(bk)} ตัว:",
           ", ".join(f'{r["t"]}({r["bk"]} วันก่อน, ตั้งรับ {r["bkc"]})' for r in sorted(bk, key=lambda r: r["bk"])[:60]))
 
+    # รายชื่อหุ้นที่ผ่านชุดวันนี้ -> picks.json ให้ระบบวิเคราะห์เรื่องของธุรกิจทำงานต่อ (บันทึกกลับเข้า repo)
+    picks = []
+    for r in rows:
+        ss = sets_of(r)
+        if ss and (r.get("val") or 0) >= 10:
+            fd = r.get("fd") or {}
+            picks.append({"t": r["t"], "sets": ss, "fok": r.get("fok"), "nm": r.get("nm"), "dr": r.get("dr"),
+                          "sec": fd.get("sec"), "ind": fd.get("ind"), "rg": fd.get("rg"), "val": r.get("val"),
+                          "st": (r.get("st") or {}).get("d")})
+    picks.sort(key=lambda x: (x["fok"] is not True, not x["dr"], -(x["val"] or 0)))
+    with open(PICKS_FILE, "w", encoding="utf-8") as f:
+        json.dump({"date": max((r["date"] for r in rows), default=None), "picks": picks}, f, ensure_ascii=False, indent=0)
+    print(f"🌟 ตัวเลขผ่าน {sum(1 for r in rows if r.get('fok'))} ตัว · ผ่านชุดวันนี้ {len(picks)} ตัว "
+          f"(ตัวเลขผ่าน {sum(1 for x in picks if x['fok'])} · วิเคราะห์เรื่องแล้ว {sum(1 for x in picks if x['st'])})")
+
     missing = len(tickers) - len(data)
     if missing:
         errors.append(f"ดึงข้อมูลไม่ได้ {missing} ตัว (ชื่อย่อผิดหรือเลิกซื้อขาย)")
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "markets": {k: v[0] for k, v in C.UNIVERSES.items()},
-        "count": len(rows), "errors": errors, "info": info, "drq": C.DR_QUOTES, "dca_updated": dca.get("updated"),
+        "count": len(rows), "errors": errors, "info": info, "drq": C.DR_QUOTES, "dca_updated": dca.get("updated"), "story_updated": (load_story() or {}).get("updated"),
         "dr_updated": json.load(open(C.DR_FILE, encoding="utf-8")).get("fetched") if os.path.exists(C.DR_FILE) else None,
         "regime": regime(data),
         "rr_info": {k: rr[k] for k in ("updated", "count", "episodes") if k in rr},

@@ -624,7 +624,7 @@ def refresh_pe(tickers, max_new=1500, stale_days=7, budget_sec=420, workers=8):
 
     def stale(t):
         x = cache.get(t)
-        if not x or (x.get("f") or {}).get("v") != 2:   # ยังไม่มีข้อมูลพื้นฐาน/ปันผลรุ่นล่าสุด -> ดึงใหม่
+        if not x or (x.get("f") or {}).get("v") != 3:   # ยังไม่มีข้อมูลพื้นฐาน/ปันผล/กลุ่มธุรกิจรุ่นล่าสุด -> ดึงใหม่
             return True
         try:
             return (today - date.fromisoformat(x["d"])).days >= stale_days
@@ -662,7 +662,14 @@ def refresh_pe(tickers, max_new=1500, stale_days=7, budget_sec=420, workers=8):
                 f["xd"] = datetime.fromtimestamp(xd, timezone.utc).strftime("%Y-%m-%d")
             except Exception:
                 pass
-        f["v"] = 2
+        # สำหรับป้าย 🌟 มีอนาคต: กลุ่มธุรกิจ ขนาด อัตรากำไรขั้นต้น กำไรไตรมาสเทียบปีก่อน
+        f["sec"] = info.get("sector") or None
+        f["ind"] = info.get("industry") or None
+        f["mc"] = num("marketCap")
+        f["cur"] = info.get("currency") or None
+        f["gm"] = num("grossMargins")
+        f["ng"] = num("earningsQuarterlyGrowth")
+        f["v"] = 3
         fpe = num("forwardPE")
         if fpe and fpe > 0 and px:
             f["feq"] = round(px / fpe, 6)            # กำไรต่อหุ้นคาดการณ์ปีหน้า
