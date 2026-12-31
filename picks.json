@@ -15,7 +15,7 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.585,
-"val": 1535.0,
+"val": 1541.0,
 "st": "2026-12-31"
 },
 {
@@ -43,7 +43,7 @@
 "sec": "Consumer Cyclical",
 "ind": "Auto & Truck Dealerships",
 "rg": 0.424,
-"val": 525.3,
+"val": 526.7,
 "st": "2026-12-31"
 },
 {
@@ -57,7 +57,7 @@
 "sec": "Utilities",
 "ind": "Utilities - Independent Power Producers",
 "rg": 0.961,
-"val": 367.0,
+"val": 368.5,
 "st": "2026-12-31"
 },
 {
@@ -71,7 +71,7 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.514,
-"val": 323.4,
+"val": 326.3,
 "st": "2026-12-31"
 },
 {
@@ -87,7 +87,7 @@
 "sec": "Technology",
 "ind": "Communication Equipment",
 "rg": 0.244,
-"val": 4125.4,
+"val": 4129.9,
 "st": null
 },
 {
@@ -107,7 +107,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.959,
-"val": 3610.7,
+"val": 3607.6,
 "st": "2026-12-31"
 },
 {
@@ -123,7 +123,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.205,
-"val": 599.1,
+"val": 603.9,
 "st": null
 },
 {
@@ -152,7 +152,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.124,
-"val": 811.6,
+"val": 817.7,
 "st": null
 }
 ]
