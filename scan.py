@@ -108,6 +108,26 @@ def weekly_fields(df):
         return {}
 
 
+def closed_rsi(df):
+    """RSI 14 ของสัปดาห์ / เดือนที่ปิดแล้ว (ไม่นับแท่งที่ยังไม่จบ) — ใช้กรองชุด 🔥 ตามผลทดสอบรอบ 40"""
+    def _rsi(s, n=14):
+        d = s.diff()
+        up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+        dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+        return 100 - 100 / (1 + up / dn)
+    out = {}
+    try:
+        last = df.index[-1]
+        for key, rule in (("rw", "W-FRI"), ("rm", "ME")):
+            s = df["Close"].resample(rule).last().dropna()
+            s = s[s.index <= last]                       # ตัดแท่งสัปดาห์/เดือนที่ยังไม่ปิด
+            if len(s) >= 20:
+                out[key] = C._f(_rsi(s).iloc[-1], 1)
+    except Exception:
+        pass
+    return out
+
+
 def breakout_fields(df, ind, days=5):
     """เบรกเอาต์ (ผลทดสอบย้อนหลังดีสุด): ปิดทะลุ High 20 วัน + วอลุ่ม >1.5x เฉลี่ย 20 วัน
     + สัปดาห์ขาขึ้น (MACD>Signal, RSI 50-70) + ATR 14 ≥2.5% ของราคา
@@ -270,6 +290,7 @@ def main():
                 "macd": C._f(ind["macd"].iloc[-1], 4), "msig": C._f(ind["msig"].iloc[-1], 4),
                 "mdays": macd_days(ind),
                 **weekly_fields(df),
+                **closed_rsi(df),
                 **hourly_fields(hourly.get(t)),
                 **pe_fields(pe_cache.get(t), close),
                 **breakout_fields(df, ind),
