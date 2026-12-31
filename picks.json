@@ -1,0 +1,159 @@
+{
+"date": "2026-12-31",
+"picks": [
+{
+"t": "PLTR",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": "Palantir Technologies Inc.",
+"dr": [
+"PLTR01",
+"PLTR03",
+"PLTR06",
+"PLTR23",
+"PLTR80"
+],
+"sec": null,
+"ind": null,
+"rg": 0.959,
+"val": 3604.0,
+"st": null
+},
+{
+"t": "ANET",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": "Arista Networks, Inc.",
+"dr": [
+"ANET23",
+"ANET80"
+],
+"sec": null,
+"ind": null,
+"rg": 0.585,
+"val": 1533.4,
+"st": null
+},
+{
+"t": "300454.SZ",
+"sets": [
+"B"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": "Technology",
+"ind": "Software - Infrastructure",
+"rg": 0.314,
+"val": 2935.2,
+"st": null
+},
+{
+"t": "CVNA",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": null,
+"ind": null,
+"rg": 0.424,
+"val": 525.5,
+"st": null
+},
+{
+"t": "TLN",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": null,
+"ind": null,
+"rg": 0.961,
+"val": 367.7,
+"st": null
+},
+{
+"t": "P",
+"sets": [
+"S"
+],
+"fok": true,
+"nm": null,
+"dr": null,
+"sec": null,
+"ind": null,
+"rg": 0.514,
+"val": 324.4,
+"st": null
+},
+{
+"t": "CSCO",
+"sets": [
+"W"
+],
+"fok": false,
+"nm": "Cisco Systems, Inc",
+"dr": [
+"CSCO06"
+],
+"sec": null,
+"ind": null,
+"rg": 0.244,
+"val": 4119.5,
+"st": null
+},
+{
+"t": "ZS",
+"sets": [
+"S"
+],
+"fok": false,
+"nm": "Zscaler, Inc.",
+"dr": [
+"ZS03"
+],
+"sec": null,
+"ind": null,
+"rg": 0.205,
+"val": 592.4,
+"st": null
+},
+{
+"t": "MRO.L",
+"sets": [
+"W"
+],
+"fok": false,
+"nm": null,
+"dr": null,
+"sec": "Industrials",
+"ind": "Specialty Industrial Machinery",
+"rg": 0.089,
+"val": 7706.8,
+"st": null
+},
+{
+"t": "OKTA",
+"sets": [
+"Q",
+"B"
+],
+"fok": false,
+"nm": null,
+"dr": null,
+"sec": null,
+"ind": null,
+"rg": 0.124,
+"val": 808.5,
+"st": null
+}
+]
+}
