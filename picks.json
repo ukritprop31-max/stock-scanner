@@ -15,7 +15,7 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.585,
-"val": 1541.0,
+"val": 1532.9,
 "st": "2026-12-31"
 },
 {
@@ -57,7 +57,7 @@
 "sec": "Utilities",
 "ind": "Utilities - Independent Power Producers",
 "rg": 0.961,
-"val": 368.5,
+"val": 367.7,
 "st": "2026-12-31"
 },
 {
@@ -71,7 +71,7 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.514,
-"val": 326.3,
+"val": 323.1,
 "st": "2026-12-31"
 },
 {
@@ -87,7 +87,7 @@
 "sec": "Technology",
 "ind": "Communication Equipment",
 "rg": 0.244,
-"val": 4129.9,
+"val": 4069.8,
 "st": null
 },
 {
@@ -107,7 +107,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.959,
-"val": 3607.6,
+"val": 3589.9,
 "st": "2026-12-31"
 },
 {
@@ -123,7 +123,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.205,
-"val": 603.9,
+"val": 589.1,
 "st": null
 },
 {
@@ -152,8 +152,37 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.124,
-"val": 817.7,
+"val": 804.8,
 "st": null
+}
+],
+"dca": [
+{
+"t": "IBM",
+"nm": "International Business Machines Corporation",
+"dr": "IBM23",
+"dy": 2.42,
+"dcagr": 1.5,
+"pe": 23.8,
+"sd": "2026-12-31"
+},
+{
+"t": "AMGN",
+"nm": "Amgen Inc.",
+"dr": "AMGN06",
+"dy": 2.24,
+"dcagr": 8.6,
+"pe": 27.3,
+"sd": "2026-12-31"
+},
+{
+"t": "KO",
+"nm": "The Coca-Cola Company",
+"dr": "KO80",
+"dy": 2.27,
+"dcagr": 4.1,
+"pe": 27.4,
+"sd": "2026-12-31"
 }
 ]
 }
