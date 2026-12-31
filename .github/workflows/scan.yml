@@ -47,17 +47,20 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add thai_dr_list.json ah_pairs.json pe_cache.json picks.json 2>/dev/null || git add thai_dr_list.json
             git commit -m "อัปเดตรายชื่อ DR / คู่หุ้น A-H / หุ้นผ่านชุดวันนี้"
-            for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push && break; sleep 10; done || echo "push ไม่สำเร็จ — รอบหน้าจะลองใหม่"
+            for i in 1 2 3; do git pull --rebase --autostash -X theirs -q origin main && git push && break; git rebase --abort 2>/dev/null; sleep 10; done || echo "push ไม่สำเร็จ — รอบหน้าจะลองใหม่"
+            git rebase --abort 2>/dev/null || true
           fi
       - name: บันทึกความเคลื่อนไหวรายสัปดาห์ (กัน GitHub ปิดตารางเวลา)
         run: |
+          git rebase --abort 2>/dev/null || true
+          git reset -q --merge 2>/dev/null || true
           date -u +%G-W%V > keepalive.txt
           git add keepalive.txt
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "keepalive"
-            git push || echo "push ไม่สำเร็จ"
+            git commit -m "keepalive" || true
+            (git pull --rebase --autostash -X theirs -q origin main && git push) || echo "push ไม่สำเร็จ"
           fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
