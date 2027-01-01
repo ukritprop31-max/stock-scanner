@@ -2,23 +2,6 @@
 "date": "2026-12-31",
 "picks": [
 {
-"t": "ANET",
-"sets": [
-"S"
-],
-"fok": true,
-"nm": "Arista Networks, Inc.",
-"dr": [
-"ANET23",
-"ANET80"
-],
-"sec": "Technology",
-"ind": "Computer Hardware",
-"rg": 0.585,
-"val": 1566.6,
-"st": "2026-12-31"
-},
-{
 "t": "300454.SZ",
 "sets": [
 "B"
@@ -43,7 +26,7 @@
 "sec": "Consumer Cyclical",
 "ind": "Auto & Truck Dealerships",
 "rg": 0.424,
-"val": 550.8,
+"val": 571.9,
 "st": "2026-12-31"
 },
 {
@@ -57,22 +40,8 @@
 "sec": "Technology",
 "ind": "Computer Hardware",
 "rg": 0.514,
-"val": 330.2,
+"val": 347.3,
 "st": "2026-12-31"
-},
-{
-"t": "LOAR",
-"sets": [
-"S"
-],
-"fok": true,
-"nm": null,
-"dr": null,
-"sec": "Industrials",
-"ind": "Aerospace & Defense",
-"rg": 0.39,
-"val": 64.7,
-"st": "2027-01-01"
 },
 {
 "t": "CSCO",
@@ -87,21 +56,7 @@
 "sec": "Technology",
 "ind": "Communication Equipment",
 "rg": 0.244,
-"val": 4197.2,
-"st": null
-},
-{
-"t": "MRO.L",
-"sets": [
-"W"
-],
-"fok": false,
-"nm": null,
-"dr": null,
-"sec": "Industrials",
-"ind": "Specialty Industrial Machinery",
-"rg": 0.089,
-"val": 7706.8,
+"val": 4254.9,
 "st": null
 },
 {
@@ -116,7 +71,7 @@
 "sec": "Technology",
 "ind": "Software - Infrastructure",
 "rg": 0.124,
-"val": 830.3,
+"val": 912.9,
 "st": null
 }
 ],
@@ -125,27 +80,27 @@
 "t": "IBM",
 "nm": "International Business Machines Corporation",
 "dr": "IBM23",
-"dy": 2.42,
+"dy": 2.37,
 "dcagr": 1.5,
-"pe": 23.8,
+"pe": 24.4,
 "sd": "2026-12-31"
 },
 {
 "t": "AMGN",
 "nm": "Amgen Inc.",
 "dr": "AMGN06",
-"dy": 2.25,
+"dy": 2.23,
 "dcagr": 8.6,
-"pe": 27.3,
+"pe": 27.4,
 "sd": "2026-12-31"
 },
 {
 "t": "KO",
 "nm": "The Coca-Cola Company",
 "dr": "KO80",
-"dy": 2.27,
+"dy": 2.25,
 "dcagr": 4.1,
-"pe": 27.3,
+"pe": 27.6,
 "sd": "2026-12-31"
 }
 ]
